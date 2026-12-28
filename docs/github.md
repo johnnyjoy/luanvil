@@ -1,6 +1,6 @@
 # Building on GitHub
 
-A design. **None of it has been run:** there is no repository on GitHub yet. The limits are from GitHub's
+A design. **None of it has been run:** nothing has been pushed to the repository yet. The limits are from GitHub's
 own documentation, read on 2026-12-27.
 
 ## What GitHub gives
