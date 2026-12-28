@@ -1,0 +1,6 @@
+# Builds, downloads and logs
+/work/
+/dist/
+*.log
+# About this computer and its owner: never published
+/LOCAL.md

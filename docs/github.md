@@ -1,0 +1,50 @@
+# Building on GitHub
+
+A design. **None of it has been run:** there is no repository on GitHub yet. The limits are from GitHub's
+own documentation, read on 2026-12-27.
+
+## What GitHub gives
+
+- Its standard machines are free without limit for **public** repositories.
+- Machines to use:
+
+| Build | Machine | Notes |
+|---|---|---|
+| Linux x64 | `ubuntu-24.04` | builds inside the AlmaLinux 8 image |
+| Linux ARM64 | `ubuntu-24.04-arm` | builds inside the same image for `aarch64` |
+| Windows x64 | `ubuntu-24.04` | built from Linux, tried with Wine |
+| Windows x64, trying it | `windows-2025` | runs the finished zip on real Windows |
+| Mac Apple Silicon | `macos-15` | 3 processors, 7 GB |
+| Mac Intel | `macos-15-intel` | 4 processors, 14 GB |
+
+- The others have 4 processors and 16 GB; every one has 14 GB of disk.
+- Free accounts run 20 jobs at once, 5 of them Macs. A job may last 6 hours. One run may have 256 jobs
+  made from a matrix.
+- A repository's cache holds 10 GB. Files handed from job to job ("artifacts") may total 500 MB on a free
+  account: our zips are about 20 MB each, so keep them only a few days (`retention-days`).
+
+## The workflow
+
+One file, `.github/workflows/build.yml`, started by a push, by hand, and by a version tag.
+
+1. **build**: a matrix with one job for each system. It calls the same scripts a person runs, so there
+   is one recipe. vcpkg's finished libraries (`work/linux/cache`) are kept in GitHub's cache under a key
+   made from `versions.sh`, `manifest/`, `ports/` and `triplets/`.
+2. **check**: each zip on many systems at once. `check-linux.sh` does its eight distributions in one job.
+   The Windows zip runs on `windows-2025`. Each Mac zip runs on its own kind of Mac.
+3. **release**, only for a tag and only when every check passed: makes a **draft** release with the zips.
+   A person looks at it and publishes it. Until then the launcher can't see it.
+
+## Rules for it
+
+- Name every action used by its full commit, not by a tag that can be moved. Newest on 2026-12-27:
+  `actions/checkout` 7.0.1, `actions/cache` 6.1.0, `actions/upload-artifact` 7.0.2,
+  `actions/download-artifact` 8.0.2, `actions/attest-build-provenance` 4.2.2.
+- Give the workflow `permissions: contents: read`; only the release job gets `contents: write`.
+- `attest-build-provenance` lets anyone verify that a zip came from this repository's own workflow. It
+  needs `id-token: write` and `attestations: write` in the job that uses it.
+- No secrets are needed for Linux and Windows. Apple's signing would need some, later.
+- Don't build for pull requests from strangers with any right to write.
+- Luanti's own Windows libraries come from one person's server (`minetest.kitsunemimi.pw`, over plain
+  http, checked by SHA-256). If it is down the Windows build stops: keep `work/windows/build/libs` in the
+  cache too.

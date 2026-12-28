@@ -1,0 +1,130 @@
+# How the builds are made
+
+The scripts in `trial/` are the recipe. "Measured" below was seen on 2026-12-27 with Luanti 5.18.1; "not
+tried" means just that. All versions are in `trial/versions.sh`.
+
+| Script | Makes |
+|---|---|
+| `source.sh` | `work/luanti`: Luanti's source, refused if it isn't the pinned commit |
+| `linux.sh` | `dist/luanti-<version>-linux-x64.zip` |
+| `windows.sh` | `dist/luanti-<version>-win64.zip` |
+| `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
+| `check-windows.sh` | nothing: runs the Windows zip under Wine, with a PostgreSQL |
+
+`work/` and `dist/` aren't in git. The containers the two builds leave behind (`luanvil-linux-<number>`,
+`luanvil-windows-<number>`) can be removed with `docker rm`.
+
+## Windows x64
+
+Luanti's own script for its official zip (`util/buildbot/buildwin64.sh`), run in Ubuntu 24.04, plus libpq.
+
+**Measured:** the zip holds the same files as the official one and one more, `bin/libpq.dll`. On real
+Windows 10 and under Wine it starts, and every unit test passes but one that the official zip fails too
+(`luanti-facts.md`). Under Wine its map and mod storage tests pass against PostgreSQL 17. A real game with
+a window hasn't been played with it yet.
+
+Traps, each met once:
+
+- PostgreSQL's configuring stops without `bison` and `flex`.
+- Clang stops at `src/common/pg_get_line.c` over a pointer type. libpq never calls that code;
+  `-Wno-error=incompatible-pointer-types` makes it a warning.
+- Building only libpq needs `src/include`, `src/common` and `src/port` first, then `src/interfaces/libpq`.
+- The library to link with is called `libpq.a`, not `libpq.dll.a`.
+- `-DEXTRA_DLL` on the command line replaces the list Luanti's script made. Name the compiler's three
+  (`libc++`, `libunwind`, `libwinpthread-1`) again, or the program won't start.
+- The zip appears in `<build folder>/build/`.
+
+**Its libpq has no encryption.** Good for a database on the same computer or a trusted network. A server
+that demands SSL refuses it. Adding OpenSSL means building that for Windows too, or taking the MSVC way:
+Luanti tests an MSVC build with vcpkg on every change, and vcpkg has libpq with OpenSSL. Not tried.
+
+## Linux x64
+
+Built in `manylinux_2_28` (AlmaLinux 8, glibc 2.28, GCC 14). vcpkg builds the libraries as static ones
+from the list in `trial/manifest/vcpkg.json`: Luanti's own list, and libpq and LevelDB.
+
+**Three groups of libraries:**
+
+| Group | Which | How |
+|---|---|---|
+| Inside the program | SQLite, libpq, LevelDB, LuaJIT, curl, OpenSSL, SDL2, OpenAL Soft, FreeType, PNG, JPEG, Vorbis, Ogg, zip, zstd, zlib, GMP, JsonCpp, the C++ runtime | static, from vcpkg |
+| Opened when the game runs | X11, Wayland, PulseAudio (PipeWire answers for it), ALSA, D-Bus, IBus | SDL and OpenAL look for the player's own |
+| Needed from the start | glibc and `libGL.so.1` | every desktop has them |
+
+The empty packages in `trial/ports/` keep the middle group out of vcpkg's hands. Without them it builds
+PulseAudio, D-Bus and then systemd, which fails on so old a system and would be wrong anyway.
+
+**Measured:** one program of 29 MB, in a zip of 20 MB, needing nothing newer than glibc 2.28. All unit tests
+pass on eight distributions, PostgreSQL's too, and https works on each. A game with a window starts on
+Ubuntu 24.04. The Luanti that Ubuntu 24.04 users have needs 19 libraries directly, 94 in all, and glibc 2.38.
+
+Traps, each met once:
+
+- **Autotools:** the image has newer ones in `/usr/local`. Installing the system's `libtool` or
+  `automake` mixes the two and GMP fails with "Version mismatch". Only `autoconf-archive` is taken from
+  the system, and its files copied to where the image's own look.
+- **Python:** the system's 3.6 is too old for vcpkg's meson; the image has newer ones in `/opt/python`.
+- **LuaJIT:** Luanti looks for vcpkg's under the name `lua51`, which is only right on Windows. Hence
+  `-DLUA_LIBRARY`.
+- **zstd isn't found** without `-pthread`, as glibc older than 2.34 keeps threads in a library of their own.
+- **Undefined references** to curl, fmt, bzip2 and brotli: Luanti names only what it calls itself. The
+  rest is in `CMAKE_CXX_STANDARD_LIBRARIES`.
+- **`libOpenGL.so.0`** was missing on openSUSE. `-DOpenGL_GL_PREFERENCE=LEGACY` asks for `libGL.so.1`.
+- **Certificates:** curl remembers where the computer it was built on keeps them, here
+  `/etc/pki/tls/certs/ca-bundle.crt`, and every https download failed on Debian, Ubuntu, Fedora and Arch.
+  The triplet file tells curl to remember none; OpenSSL then looks in `/etc/ssl/cert.pem` and
+  `/etc/ssl/certs`. All eight distributions have at least one of the two in the form it needs.
+- **The link `bin/minetest`** is removed: the launcher takes no links.
+- **Luanti writes its program into its source folder** (`bin/`) before installing it. Two builds must
+  not share `work/luanti` at the same time unless their programs have different names (Linux's `luanti`
+  and Windows' `luanti.exe` do).
+- **Translations** need the `gettext` tools, which the manifest has.
+
+Trap in the check: in a Docker network without IPv6, "localhost" gives the same address twice and
+`TestAddress` fails. `check-linux.sh` makes its network with `--ipv6`.
+
+**Time,** on a computer with 24 threads, both at once: Linux about 10 minutes from nothing, Windows about 4.
+Most of Linux's is the libraries, which are kept in `work/linux/cache` for the next time.
+
+## Linux ARM64
+
+Not tried. Expected to be the same with the image `quay.io/pypa/manylinux_2_28_aarch64` (pin its digest),
+a triplet with `VCPKG_TARGET_ARCHITECTURE arm64`, and `VCPKG_FORCE_SYSTEM_BINARIES=1`, which vcpkg asks
+for on ARM Linux (then `cmake` and `ninja` must come from the image or be installed). Build on a real ARM
+machine: GitHub has them. The script's `x64` then becomes a variable.
+
+## Mac
+
+Not tried; there is no Mac here. Two ways:
+
+1. **As Luanti does it:** `util/ci/build_macos.sh` with its ready-made libraries, plus a static libpq built
+   for the same oldest macOS. Closest to the official app. That script sets `ENABLE_POSTGRESQL=OFF` and
+   `ENABLE_LEVELDB=OFF` and takes no options from outside, so its list of options has to be copied here.
+2. **As Linux here:** the same vcpkg manifest with the triplets `arm64-osx` and `x64-osx` (the second is a
+   community one). One list of libraries for all, but new ground.
+
+Try the second first, since it shares the manifest; fall back on the first. Either way:
+
+- `RUN_IN_PLACE=FALSE`, and `CMAKE_OSX_DEPLOYMENT_TARGET` set: the official 5.18.1 files are for macOS 12.3
+  and newer. The libraries need the same target, which a triplet sets with `VCPKG_OSX_DEPLOYMENT_TARGET`.
+- `ENABLE_LTO` stays off, its default there.
+- The zip has `luanti.app` at its top and no links. The official one has none.
+- An Apple Silicon program must be signed at least "ad hoc"; the linker does that by itself. Changing the
+  program afterwards (`strip`) breaks it: sign again with `codesign -s -`.
+- A program downloaded by a browser and not signed by a known developer is stopped by macOS. One fetched
+  by the launcher isn't marked as downloaded, so it should start. Try this on a real Mac.
+
+## A new Luanti version
+
+1. Change `LUANTI_VERSION` and `LUANTI_COMMIT` in `versions.sh`.
+2. Compare Luanti's `vcpkg.json` with `manifest/vcpkg.json`: take its new baseline (also into
+   `VCPKG_COMMIT`) and any new library.
+3. Go through `luanti-facts.md` against the new source.
+4. Build, run every check, and look at what each zip holds compared with the last one.
+
+## A security fix in a library
+
+Linux and Mac: move the vcpkg baseline to a commit that has the fix, in both places. That can move other
+libraries too; to move only one, give it an `overrides` entry in the manifest. libpq on Windows: change its
+version and checksum. Luanti's ready-made Windows libraries: wait for Luanti to renew them, or build that
+one here. Then release with a fourth number (`launcher-contract.md`, rule 3).
