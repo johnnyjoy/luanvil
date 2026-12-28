@@ -18,7 +18,9 @@ Each step ends with a check. A step is done when its check passed and its facts 
 
    **On GitHub** the first run (52366087167, 2026-12-28) built and checked all of it without help: the packages for
    Ubuntu 24.04 and 26.04 and Debian 12 and 13, each on x64 and ARM64, and both zips on x64. Every job
-   passed, in 5 to 17 minutes. What it made hasn't been downloaded and looked at yet.
+   passed, in 5 to 17 minutes. What it made was downloaded and looked at: each package
+   is for the processor it says, needs LuaJIT and libpq, and has no LevelDB; both zips hold the same files as
+   those built here.
 
    Seen once with earlier trial zips, by hand, with no log kept:
 
@@ -34,7 +36,8 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** download what the run made, and compare it with what was built here.
+**First of all:** build the portable Linux zip's programs so that they load at a random address (PIE), as the
+Debian and Ubuntu packages' do. *Done when* `readelf -h` says `DYN` for both and `check-linux.sh` passes.
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
