@@ -11,8 +11,10 @@ tried" means just that. All versions are in `trial/versions.sh`.
 | `deb.sh <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `versions.sh` |
 | `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
 | `check-windows.sh` | nothing: runs the Windows zip under Wine, with a PostgreSQL |
-| `check-deb.sh <system>` | nothing: installs the packages over that system's own Luanti and runs game and server, with a PostgreSQL |
-| `try.sh` | nothing: the tests that `check-linux.sh` and `check-deb.sh` share |
+| `arch.sh` | `dist/luanti….pkg.tar.zst`: `luanti`, `luanti-server` and `luanti-common` for Arch |
+| `mac.sh`, `check-mac.sh` | on a Mac: `dist/luanti_<release>_macos_arm64.zip` or `_x86_64.zip`; and tries it |
+| `check-package.sh <system>` | nothing: installs the packages over that system's own Luanti and runs client and server, with a PostgreSQL |
+| `try.sh` | nothing: the tests that `check-linux.sh` and `check-package.sh` share |
 
 `<release>` is Luanti's version, and a fourth number when `LUANVIL_REVISION` is set. Only the zip's name has
 that number: the folder in it and the program's `--version` keep Luanti's own.
@@ -68,7 +70,7 @@ rest inside a container of the release the packages are for. The libraries are t
 
 - **What is in** is read from the finished packages' `Depends`: `deb.sh` stops when LuaJIT, libpq or another
   is missing there, or LevelDB is present.
-- **They replace** the distribution's own packages, `minetest` or `luanti`. `check-deb.sh` installs that one
+- **They replace** the distribution's own packages, `minetest` or `luanti`. `check-package.sh` installs that one
   first, then ours over it.
   Each file must therefore be in the package Debian has it in: with the icons in `luanti` and not in
   `luanti-data`, installing over Debian 13's stopped ("trying to overwrite").
@@ -77,6 +79,11 @@ rest inside a container of the release the packages are for. The libraries are t
 - `-DCMAKE_BUILD_TYPE=Release` is given because debhelper would say `None`.
 
 **Measured:** on Ubuntu 24.04 both programs pass every test (`plan.md`). The build took 8 minutes beside another.
+
+## Arch packages
+
+`trial/arch/PKGBUILD`, run by `makepkg` in Arch's own image, brought up to date first: Arch has only today's
+versions, so its packages have to be made again when a library they need changes. `pkgrel` is 0.1, below Arch's own.
 
 ## Linux x64, the portable zip
 
@@ -146,11 +153,12 @@ and not in the other. In these builds:
 
 The same scripts, run on an ARM computer (GitHub has them): `versions.sh` picks the image by the processor, and
 the triplet `arm64-linux-luanvil` takes everything but the processor from x64's. The packages are built and
-checked this way. **The zip hasn't been built yet.**
+checked this way. So is the zip.
 
 ## Mac
 
-Not tried; there is no Mac here. Two ways:
+Built on GitHub by `mac.sh` in the second of these ways; it worked at once for Apple Silicon. There is no Mac
+here. The two ways that were considered:
 
 1. **As Luanti does it:** `util/ci/build_macos.sh` with its ready-made libraries, plus a static libpq built
    for the same oldest macOS. Closest to the official app. That script sets `ENABLE_POSTGRESQL=OFF` and
@@ -158,7 +166,7 @@ Not tried; there is no Mac here. Two ways:
 2. **As Linux here:** the same vcpkg manifest with the triplets `arm64-osx` and `x64-osx` (the second is a
    community one). One list of libraries for all, but new ground.
 
-Try the second first, since it shares the manifest; fall back on the first. Either way:
+What holds either way:
 
 - `RUN_IN_PLACE=FALSE`, and `CMAKE_OSX_DEPLOYMENT_TARGET` set: the official 5.18.1 files are for macOS 12.3
   and newer by their names, though Luanti's build job sets 11.3. Look at the program itself (`otool -l`). The libraries need the same target, which a triplet sets with `VCPKG_OSX_DEPLOYMENT_TARGET`.

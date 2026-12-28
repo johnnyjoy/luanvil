@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build Luanti as Debian or Ubuntu packages with SQLite and PostgreSQL, on the release they are for and
-# with that release's own libraries: luanti (the game), luanti-server and luanti-data, in dist/. They
+# with that release's own libraries: luanti (the client), luanti-server and luanti-data, in dist/. They
 # are for the processor of the computer that builds them.
 #
 #   trial/deb.sh ubuntu-24.04          starts the container; the releases are in versions.sh

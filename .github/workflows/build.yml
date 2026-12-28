@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
       - run: trial/deb.sh ${{ matrix.release }}
-      - run: trial/check-deb.sh ${{ matrix.release }}
+      - run: trial/check-package.sh ${{ matrix.release }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
@@ -29,6 +29,23 @@ jobs:
           path: |
             dist/
             work/deb-*/*.log
+          retention-days: 3
+
+  arch:
+    name: arch x64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - run: trial/arch.sh
+      - run: trial/check-package.sh arch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
+        if: always()
+        with:
+          name: arch-x64
+          path: |
+            dist/
+            work/arch/*.log
           retention-days: 3
 
   zip:

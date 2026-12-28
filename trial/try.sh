@@ -1,5 +1,5 @@
 #!/bin/bash
-# Try one Luanti, the game or the server, in a folder of its own: does it start, do its tests pass (the map and the mod
+# Try one Luanti, the client or the server, in a folder of its own: does it start, do its tests pass (the map and the mod
 # storage in PostgreSQL too), and can it download over https? The checks run it, for Linux inside a container:
 #
 #   trial/try.sh <program>

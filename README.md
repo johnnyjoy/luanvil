@@ -14,19 +14,35 @@ problems with these builds here, not to them.
 - PostgreSQL can keep a world's map, players, passwords and mod data. That is Luanti's own feature; here
   it has been tested for the map and mod data so far.
 - LevelDB is left out: worlds are kept in SQLite or PostgreSQL.
-- For Linux there are packages for Debian and Ubuntu, and one zip that runs on most other distributions.
 - Luanti's own notice of new versions is off, as it would lead to a download without PostgreSQL.
+
+## Systems
+
+| System | What is made for it | Processors |
+|---|---|---|
+| Arch | packages: `luanti`, `luanti-server`, `luanti-common` | x64 |
+| Debian 12 and 13 | packages: `luanti`, `luanti-server`, `luanti-data` | x64, ARM64 |
+| Ubuntu 24.04 and 26.04 | the same | x64, ARM64 |
+| Fedora, openSUSE, AlmaLinux, Ubuntu 22.04 and others | one portable zip with client and server | x64, ARM64 |
+| Windows | zip with the client, which also hosts | x64 |
+| Mac, macOS 12.3 or newer | app with the client, which also hosts | Apple Silicon, Intel |
+
+Arch, Fedora and openSUSE Tumbleweed also have a current Luanti with PostgreSQL of their own, and it is a good
+choice there.
 
 ## Building
 
-You need Docker, git, zip and unzip, on Linux.
+You need Docker, git, zip and unzip, on Linux; for the Mac app, a Mac.
 
     trial/linux.sh          # dist/luanti-5.18.1-linux-x64.zip
     trial/windows.sh        # dist/luanti-5.18.1-win64.zip
     trial/deb.sh ubuntu-24.04        # dist/luanti_….deb, luanti-server_….deb, luanti-data_….deb
     trial/check-linux.sh    # runs the Linux zip on eight distributions
     trial/check-windows.sh  # runs the Windows zip under Wine (which you need too)
-    trial/check-deb.sh ubuntu-24.04  # installs the packages on that release and runs them
+    trial/arch.sh           # dist/luanti-….pkg.tar.zst, and the same for -server and -common
+    trial/check-package.sh ubuntu-24.04  # installs the packages on that release, or on arch, and runs them
+    trial/mac.sh            # on a Mac: dist/luanti_5.18.1_macos_arm64.zip or _x86_64.zip
+    trial/check-mac.sh      # on a Mac: runs it
 
 `docs/recipe.md` explains each step.
 

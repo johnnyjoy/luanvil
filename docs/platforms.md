@@ -9,9 +9,9 @@ All of them build Luanti with LuaJIT and PostgreSQL, against their own shared li
 
 | System | Its own Luanti | What we make |
 |---|---|---|
-| Arch | 5.18.1 | nothing |
-| Fedora 45 | 5.18.1 | nothing |
-| openSUSE Tumbleweed | 5.18.1 | nothing |
+| Arch | 5.18.1 | packages |
+| Fedora 45 | 5.18.1 | the portable zip; packages to come |
+| openSUSE Tumbleweed | 5.18.1 | the portable zip; packages to come |
 | Ubuntu 26.04 | 5.10.0 | a package |
 | Debian 13 | 5.10.0 | a package |
 | Ubuntu 24.04 | 5.6.1 | a package |

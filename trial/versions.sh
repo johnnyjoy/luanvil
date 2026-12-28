@@ -30,5 +30,7 @@ declare -A DEB_IMAGES=(
 	[debian-12]=debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
 	[debian-13]=debian@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
 )
+# Arch's packages are built on this, brought up to date first.
+ARCH_IMAGE=archlinux@sha256:754e5935939a70ad97ee24578ecab61bd0d04575d9d6ad0a4063bda57c825d36
 # Luanti's source, unpacked. Everything made is kept by version, so a new version never meets old parts.
 SOURCE=work/luanti-$LUANTI_VERSION

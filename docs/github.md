@@ -4,8 +4,8 @@
 `plan.md` says how its runs went. The rest of this file is the design it comes from, and the limits are
 from GitHub's own documentation, read on 2026-12-27.
 
-**What it does today:** the Debian and Ubuntu packages on x64 and ARM64, the portable Linux zip
-on both too, and the Windows zip on x64. Each job builds, checks and keeps its files for three days. **Not in it yet:** Mac, real Windows, and releases.
+**What it does today:** the Debian and Ubuntu packages on x64 and ARM64, Arch's on x64, the Mac app on both kinds, the portable Linux zip
+on both too, and the Windows zip on x64. Each job builds, checks and keeps its files for three days. **Not in it yet:** real Windows, and releases.
 
 ## What GitHub gives
 

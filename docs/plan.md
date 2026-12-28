@@ -11,7 +11,7 @@ Each step ends with a check. A step is done when its check passed and its facts 
    | Holds | `luanti`, `luantiserver` | `luanti.exe` | `luanti`, `luanti-server`, `luanti-data` |
    | Size in bytes | 28,355,429 | 17,911,606 | 4,143,338, 2,293,608 and 4,662,896 |
    | Tried on | Debian 12 and 13, Ubuntu 22.04 and 26.04, Fedora 45, Arch, openSUSE Tumbleweed, AlmaLinux 9 | Wine | Ubuntu 24.04, installed over its own `minetest` |
-   | Unit tests, map and mod storage in PostgreSQL 17 too | all pass: 363 for the game, 349 for the server | 362 of 363; the official zip fails the same one | all pass: 363 and 349 |
+   | Unit tests, map and mod storage in PostgreSQL 17 too | all pass: 363 for the client, 349 for the server | 362 of 363; the official zip fails the same one | all pass: 363 and 349 |
    | Downloads over https | works on each | works | works |
 
    The server's package needs no graphics or sound library. The portable programs load at a random address
@@ -22,6 +22,14 @@ Each step ends with a check. A step is done when its check passed and its facts 
    passed, in 5 to 17 minutes. What it made was downloaded and looked at: each package
    is for the processor it says, needs LuaJIT and libpq, and has no LevelDB; both zips hold the same files as
    those built here.
+
+   **Since then,** on 2026-12-28:
+
+   - **Arch's packages** were built and checked here: every test passes, client and server, installed over Arch's own.
+   - **The portable zip for ARM64** was built and checked on GitHub (run 52379244953), and passed at its first try.
+   - **The Mac app for Apple Silicon** too, in the same run: 363 of 363 tests on macOS 15.8 with PostgreSQL 17, https
+     works, 18,212,942 bytes, for macOS 12.3 and newer. It needs nothing but the Mac's own libraries. No window
+     has been opened with it. The Intel one was still being built when this was written.
 
    Seen once with earlier trial zips, by hand, with no log kept:
 
@@ -37,7 +45,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** the portable zip for ARM64 (step 6), then the check on real Windows (step 5).
+**First of all:** packages for Fedora and openSUSE, as Arch has; then the check on real Windows (step 5).
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -68,7 +76,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
    `github.md`, for Linux x64 and Windows x64. The check on real Windows has to be written: a PowerShell
    script that does what `check-windows.sh` does, with a PostgreSQL, accepting only the known failure.
    *Done when* a push builds and checks both without help, and a draft release has both.
-6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `deb.sh` and `check-deb.sh` take the
+6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `deb.sh` and `check-package.sh` take the
    processor of the computer they run on. `x64` is written out in `linux.sh`, `check-linux.sh` and the triplet's
    name, and the official `archlinux` image has no ARM version, so the ARM list goes without it.
    *Done when* it passes the same checks on GitHub's ARM machine.

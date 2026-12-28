@@ -16,7 +16,7 @@ Depends: luanti-data (= ${source:Version}), ${shlibs:Depends}, ${misc:Depends}
 Provides: minetest
 Conflicts: minetest
 Replaces: minetest
-Description: voxel game engine, with SQLite and PostgreSQL (unofficial build)
+Description: voxel game client, with SQLite and PostgreSQL (unofficial build)
  Luanti, formerly Minetest, plays and hosts voxel games made by its community.
  .
  This is Luanti's own source, unchanged, built by Luanvil with LuaJIT and with
@@ -40,7 +40,7 @@ Architecture: all
 Depends: ${misc:Depends}
 Conflicts: minetest-common, minetest-data
 Replaces: minetest-common, minetest-data
-Description: voxel game engine, files its game and its server share
+Description: voxel game engine, files its client and its server share
  What the packages luanti and luanti-server both need.
  .
  This is Luanti's own source, unchanged, built by Luanvil with LuaJIT and with

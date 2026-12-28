@@ -19,6 +19,8 @@ refused, but not confirmed in words either: follow it, and say so when it matter
 - **Each system gets Luanti in the way that is normal there** (2026-12-28), found by research and not by
   taste. What was found, and what follows for each system, is in `platforms.md`.
 - **"We should cover all that is reasonable"** (2026-12-28), said of processors and distributions.
+- **Arch gets packages like the others** (2026-12-28), though its own Luanti is current: leaving it out would look like
+  a judgement on Arch. The README names every system on equal terms.
 - **LevelDB stays out** (2026-12-28). Our builds keep worlds in SQLite or PostgreSQL. A world kept in LevelDB must
   first be moved to SQLite with a Luanti that has LevelDB (`--migrate`).
 - **It is a repository of its own,** apart from the launcher, so that neither is overloaded.
@@ -36,7 +38,7 @@ refused, but not confirmed in words either: follow it, and say so when it matter
 - **A recipe, not a fork.** This repository holds no Luanti source, only how to build it. Luanti's source
   is fetched at a fixed tag and built unchanged. If a change is ever needed, it is a small patch file with
   its reason, offered to Luanti first.
-- **The same parts in every build:** the game with hosting (`--server`), LuaJIT, SQLite, PostgreSQL, curl,
+- **The same parts in every build:** the client with hosting (`--server`), LuaJIT, SQLite, PostgreSQL, curl,
   OpenSSL, sound and translations. A build that lacks one is a failed build. Redis, SpatialIndex, Prometheus
   and the text console stay out.
 - **The server program of its own (`luantiserver`) comes with every Linux build,** as the distributions have it.
@@ -45,7 +47,8 @@ refused, but not confirmed in words either: follow it, and say so when it matter
   that release's libraries. They take the place of the distribution's own, named and divided as Debian does
   it. The launcher looks for `luanti` (`launcher-contract.md`).
 - **x64 and ARM64 for everything on Linux;** other processors if somebody asks.
-- **Arch, Fedora and openSUSE Tumbleweed get nothing from us:** their own Luanti is current and complete.
+- **Fedora and openSUSE get packages too,** after Arch's, for the same reason as Arch. Until then they have their
+  own current Luanti and our portable zip.
 - **One portable Linux zip for each processor (x64, ARM64) is the way out for the rest,** such as Ubuntu 22.04.
   The launcher unpacks it in its own folder, without the administrator's password.
 - **Alpine and other systems without glibc aren't covered.** They have their own package.

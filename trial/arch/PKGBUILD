@@ -1,0 +1,47 @@
+# Luanti with SQLite and PostgreSQL, divided as Arch's own packages are. trial/arch.sh runs this: it
+# puts Luanti's source, unchanged, in ./luanti and gives the version.
+# Maintainer: JJB <james@catch22.com>
+pkgbase=luanti
+pkgname=(luanti luanti-server luanti-common)
+pkgver=$LUANTI_RELEASE
+pkgrel=0.1 # below Arch's own, which wins when it has the same Luanti
+arch=(x86_64)
+url=https://github.com/johnnyjoy/luanvil
+license=(LGPL-2.1-or-later CC-BY-SA-3.0 Apache-2.0 MIT)
+makedepends=(cmake curl freetype2 gettext gmp jsoncpp libglvnd libjpeg-turbo libpng libvorbis libzip luajit
+	openal openssl postgresql-libs sdl2-compat sqlite zlib zstd)
+options=(!debug)
+
+build() {
+	cmake -S "$startdir/luanti" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DBUILD_SERVER=TRUE -DRUN_IN_PLACE=FALSE -DREQUIRE_LUAJIT=TRUE -DENABLE_LEVELDB=OFF -DENABLE_REDIS=OFF \
+		-DENABLE_SPATIAL=OFF -DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE
+	cmake --build build
+	DESTDIR=$srcdir/all cmake --install build
+}
+
+# take <path>...: from what was installed into this package
+take() {
+	local path
+	for path; do mkdir -p "$pkgdir/${path%/*}"; mv "$srcdir/all/$path" "$pkgdir/$path"; done
+	install -Dm644 "$startdir/luanti/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
+}
+
+package_luanti() {
+	pkgdesc='Voxel game client, with SQLite and PostgreSQL (unofficial build)'
+	depends=("luanti-common=$pkgver-$pkgrel" curl freetype2 glibc gmp hicolor-icon-theme jsoncpp libgcc libglvnd libjpeg-turbo
+		libpng libstdc++ libvorbis libzip luajit openal openssl postgresql-libs sdl2-compat sqlite zlib zstd)
+	take usr/bin/luanti usr/bin/minetest usr/share/applications usr/share/icons usr/share/metainfo usr/share/man/man6/luanti.6
+}
+
+package_luanti-server() {
+	pkgdesc='Voxel game server, with SQLite and PostgreSQL (unofficial build)'
+	depends=("luanti-common=$pkgver-$pkgrel" curl glibc gmp jsoncpp libgcc libstdc++ luajit openssl postgresql-libs sqlite zlib zstd)
+	take usr/bin/luantiserver usr/bin/minetestserver usr/share/man/man6/luantiserver.6
+}
+
+package_luanti-common() {
+	pkgdesc='Files the Luanti client and server share'
+	arch=(any)
+	take usr/share/luanti usr/share/locale usr/share/doc
+}
