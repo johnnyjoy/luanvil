@@ -21,6 +21,10 @@ refused, but not confirmed in words either: follow it, and say so when it matter
 - **"We should cover all that is reasonable"** (2026-12-28), said of processors and distributions.
 - **Arch gets packages like the others** (2026-12-28), though its own Luanti is current: leaving it out would look like
   a judgement on Arch. The README names every system on equal terms.
+- **Fedora and openSUSE get packages too** (2026-12-28), for the same reason. On Fedora ours is called `luanti`
+  and answers to `minetest`, Fedora's name for it, which it replaces.
+- **No background service in the server packages** until the owner is convinced of one; the owner is looking into it
+  (2026-12-28). Debian's and Fedora's have one.
 - **LevelDB stays out** (2026-12-28). Our builds keep worlds in SQLite or PostgreSQL. A world kept in LevelDB must
   first be moved to SQLite with a Luanti that has LevelDB (`--migrate`).
 - **It is a repository of its own,** apart from the launcher, so that neither is overloaded.
@@ -47,8 +51,6 @@ refused, but not confirmed in words either: follow it, and say so when it matter
   that release's libraries. They take the place of the distribution's own, named and divided as Debian does
   it. The launcher looks for `luanti` (`launcher-contract.md`).
 - **x64 and ARM64 for everything on Linux;** other processors if somebody asks.
-- **Fedora and openSUSE get packages too,** after Arch's, for the same reason as Arch. Until then they have their
-  own current Luanti and our portable zip.
 - **One portable Linux zip for each processor (x64, ARM64) is the way out for the rest,** such as Ubuntu 22.04.
   The launcher unpacks it in its own folder, without the administrator's password.
 - **Alpine and other systems without glibc aren't covered.** They have their own package.

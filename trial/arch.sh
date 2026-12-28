@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.." && . trial/versions.sh
 
 if [ "${1:-}" != inside ]; then
 	bash trial/source.sh
-	exec docker run --init --name "luanvil-arch-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "$ARCH_IMAGE" bash /repo/trial/arch.sh inside
+	exec docker run --init --name "luanvil-arch-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "${PACKAGE_IMAGES[arch]}" bash /repo/trial/arch.sh inside
 fi
 
 work=$PWD/work/arch

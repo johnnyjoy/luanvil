@@ -11,6 +11,7 @@ tried" means just that. All versions are in `trial/versions.sh`.
 | `deb.sh <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `versions.sh` |
 | `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
 | `check-windows.sh` | nothing: runs the Windows zip under Wine, with a PostgreSQL |
+| `rpm.sh <system>` | `dist/luanti-….rpm`, the server's and `luanti-data-….rpm` for Fedora or openSUSE |
 | `arch.sh` | `dist/luanti….pkg.tar.zst`: `luanti`, `luanti-server` and `luanti-common` for Arch |
 | `mac.sh`, `check-mac.sh` | on a Mac: `dist/luanti_<release>_macos_arm64.zip` or `_x86_64.zip`; and tries it |
 | `check-package.sh <system>` | nothing: installs the packages over that system's own Luanti and runs client and server, with a PostgreSQL |
@@ -79,6 +80,16 @@ rest inside a container of the release the packages are for. The libraries are t
 - `-DCMAKE_BUILD_TYPE=Release` is given because debhelper would say `None`.
 
 **Measured:** on Ubuntu 24.04 both programs pass every test (`plan.md`). The build took 8 minutes beside another.
+
+## Fedora and openSUSE packages
+
+One `trial/rpm/luanti.spec` for both, with each one's own names for the packages and for the libraries. Traps:
+
+- openSUSE keeps the debug information in the programs unless told otherwise: 59 MB instead of about 5, and
+  a build of half an hour. Hence `-g0` and `strip`.
+- `zypper` installs each package as a transaction of its own, and all that is recommended with it: the check
+  ran out of its 15 minutes. Hence `ZYPP_SINGLE_RPMTRANS=1` and `--no-recommends`.
+- Fedora's packages are obsoleted below `5.18.1-2`, as its own is `5.18.1-1`. Look at that with each new version.
 
 ## Arch packages
 

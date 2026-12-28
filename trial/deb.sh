@@ -8,14 +8,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.." && . trial/versions.sh
 release=${1:-}
-[ -n "$release" ] && [ -n "${DEB_IMAGES[$release]:-}" ] || { echo "Which release? ${!DEB_IMAGES[*]}"; exit 1; }
+[[ $release == @(debian|ubuntu)-* && -n ${PACKAGE_IMAGES[$release]:-} ]] || { echo "Which release? debian-… or ubuntu-… of: ${!PACKAGE_IMAGES[*]}"; exit 1; }
 
 if [ "${2:-}" != inside ]; then
 	bash trial/source.sh
-	exec docker run --init --name "luanvil-deb-$release-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "${DEB_IMAGES[$release]}" bash /repo/trial/deb.sh "$release" inside
+	exec docker run --init --name "luanvil-deb-$release-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "${PACKAGE_IMAGES[$release]}" bash /repo/trial/deb.sh "$release" inside
 fi
 
-work=$PWD/work/deb-$release
+work=$PWD/work/$release
 version=$RELEASE-$DEB_REVISION~${release/-/}
 trap 'chown -R "$OWNER" "$work" /repo/dist' EXIT
 mkdir -p "$work" /build/luanti

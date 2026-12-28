@@ -23,14 +23,16 @@ WINDOWS_IMAGE=ubuntu@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9c
 POSTGRES_IMAGE=postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 # Ours, after Luanti's version in a .deb's: it sorts below the distribution's own 5.18.1-1.
 DEB_REVISION=0luanvil1
-# The releases a .deb is made for, each built on itself: trial/deb.sh <name>.
-declare -A DEB_IMAGES=(
+# What packages are made for, each built on itself, by deb.sh, rpm.sh and arch.sh. Arch and openSUSE
+# Tumbleweed have only today's version of everything; Arch is brought up to date first.
+declare -A PACKAGE_IMAGES=(
 	[ubuntu-24.04]=$WINDOWS_IMAGE
 	[ubuntu-26.04]=ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 	[debian-12]=debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
 	[debian-13]=debian@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+	[arch]=archlinux@sha256:754e5935939a70ad97ee24578ecab61bd0d04575d9d6ad0a4063bda57c825d36
+	[fedora-45]=fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
+	[opensuse-tumbleweed]=opensuse/tumbleweed@sha256:132a1a56a2023327a8bcaabf65a689b2d9d2062c4749d8be837889d26ce29619
 )
-# Arch's packages are built on this, brought up to date first.
-ARCH_IMAGE=archlinux@sha256:754e5935939a70ad97ee24578ecab61bd0d04575d9d6ad0a4063bda57c825d36
 # Luanti's source, unpacked. Everything made is kept by version, so a new version never meets old parts.
 SOURCE=work/luanti-$LUANTI_VERSION

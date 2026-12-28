@@ -26,6 +26,8 @@ Each step ends with a check. A step is done when its check passed and its facts 
    **Since then,** on 2026-12-28:
 
    - **Arch's packages** were built and checked here: every test passes, client and server, installed over Arch's own.
+   - **Fedora 45's and openSUSE Tumbleweed's packages** too, x64, with the same result. On Fedora the old `minetest`
+     is gone afterwards.
    - **The portable zip for ARM64** was built and checked on GitHub (run 52379244953), and passed at its first try.
    - **The Mac app for Apple Silicon** too, in the same run: 363 of 363 tests on macOS 15.8 with PostgreSQL 17, https
      works, 18,212,942 bytes, for macOS 12.3 and newer. It needs nothing but the Mac's own libraries. No window
@@ -45,7 +47,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** packages for Fedora and openSUSE, as Arch has; then the check on real Windows (step 5).
+**First of all:** the check on real Windows (step 5).
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -100,7 +102,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 ## Known gaps
 
 - Our `luanti-server` package sets up no service. Debian's does, so who puts ours in its place loses the
-  service, though not the worlds. Decide before the packages are public.
+  service, though not the worlds. Fedora's has one too. The owner hasn't decided whether ours should.
 - How the packages reach players isn't settled (`decisions.md`).
 - libpq in the Windows build can't speak SSL (`recipe.md`). It isn't needed for a database on the same
   computer, and is left so until somebody asks.
