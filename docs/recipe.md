@@ -189,7 +189,8 @@ What holds either way:
   `-fno-omit-frame-pointer` would lose to Luanti's flag, which comes later. The official 5.18.1 Intel program has
   25 functions of the same shape, so it may crash too; that wasn't tried.
 - **Homebrew compiles much of what it installs on Intel.** With its PostgreSQL that took 85 minutes, 26 of them for
-  cmake. So `check-mac.sh` builds the pinned PostgreSQL itself, without extras.
+  cmake. So `check-mac.sh` builds the pinned PostgreSQL itself, without extras; the installing now takes 8 minutes
+  and the whole job 46.
 - `ENABLE_LTO` stays off, its default there.
 - The zip has `luanti.app` at its top and no links. The official one has none.
 - An Apple Silicon program must be signed at least "ad hoc"; the linker does that by itself. Changing the
