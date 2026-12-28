@@ -25,6 +25,8 @@ refused, but not confirmed in words either: follow it, and say so when it matter
   and answers to `minetest`, Fedora's name for it, which it replaces.
 - **No background service in the server packages** until the owner is convinced of one; the owner is looking into it
   (2026-12-28). Debian's and Fedora's have one.
+- **The Mac app is made for Intel too** (2026-12-28): 28% of the official app's 5.18.1 downloads for Mac are Intel's,
+  34% half a year earlier. It holds nothing else up, and goes when GitHub's Intel machines do or few want it.
 - **LevelDB stays out** (2026-12-28). Our builds keep worlds in SQLite or PostgreSQL. A world kept in LevelDB must
   first be moved to SQLite with a Luanti that has LevelDB (`--migrate`).
 - **It is a repository of its own,** apart from the launcher, so that neither is overloaded.
