@@ -102,6 +102,26 @@ jobs:
             work/*/*.log
           retention-days: 3
 
+  windows:
+    name: windows zip on real Windows
+    needs: zip
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false # scripts with Windows line ends don't run
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 8.0.2
+        with:
+          name: windows-zip-x64
+      - run: trial/check-windows.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
+        if: always()
+        with:
+          name: windows-check
+          path: work/check-windows/*.log
+          retention-days: 3
+
   mac:
     name: mac app ${{ matrix.processor }}
     strategy:
