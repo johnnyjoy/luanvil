@@ -12,6 +12,8 @@ refused, but not confirmed in words either: follow it, and say so when it matter
   PostgreSQL, and there is no official Linux file at all.
 - **The repository is `https://github.com/johnnyjoy/luanvil`,** branch `main`. The owner made it and gave its
   address on 2026-12-28. Nothing has been pushed to it yet.
+- **Commits carry the name JJB and the e-mail address the owner gave** on 2026-12-28. Both are in this
+  repository's own git setting; a new clone must set them again.
 - **It is a repository of its own,** apart from the launcher, so that neither is overloaded.
 - **The builds are made on GitHub's build machines, side by side,** for every system.
 - **"We could very well support all Linux distros on all platforms."** How that is done is proposed below.
@@ -61,7 +63,6 @@ player. A build that is never renewed becomes a danger. This needs, from the fir
 
 | Question | Recommended | Needed before |
 |---|---|---|
-| Which name and e-mail address do its commits carry? Until then this repository's own git setting is a made-up one, so that no private address gets into the history | GitHub's `noreply` address | the first push |
 | Which licence do our own scripts have? | LGPL-2.1-or-later, as Luanti | step 4 of the plan |
 | Is the name "Luanti" fine in file names and descriptions? | Yes, always with "unofficial". Asking the Luanti team first is a courtesy that costs little | the first public release |
 | Does the Mac app need Apple's signature? | Not for downloads made by the launcher; yes for people who download it with a browser (Apple's yearly fee) | the first Mac release |
