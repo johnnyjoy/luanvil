@@ -23,17 +23,9 @@ if [ "${1:-}" = inside ]; then
 		*fedora* | *rhel*) dnf -q -y install libglvnd-glx ca-certificates ;;
 		*arch*) pacman -Sy --noconfirm libglvnd ca-certificates ;;
 	esac > packages.log 2>&1 || fail "its packages couldn't be installed" packages.log
-	luanti=/repo/work/check-linux/$name/bin/luanti
-	[ "$("$luanti" --version | head -1)" = "Luanti $LUANTI_VERSION (Linux)" ] || fail "doesn't start"
-	timeout 120 "$luanti" --run-unittests > tests.log 2>&1 || { grep -A3 'assertion failed' tests.log; fail "unit tests" tests.log; }
-	grep -q -- '-------- PostgreSQL$' tests.log || fail "PostgreSQL wasn't tested"
-	mkdir -p world/worldmods/netcheck && cp /repo/trial/netcheck.lua world/worldmods/netcheck/init.lua
-	echo 'name = netcheck' > world/worldmods/netcheck/mod.conf
-	echo 'secure.http_mods = netcheck' > luanti.conf
-	LUANTI_GAME_PATH=/repo/$SOURCE/games timeout 60 "$luanti" --server --world world --gameid devtest --config luanti.conf > server.log 2>&1
-	grep -q 'HTTPS ok' server.log || { grep HTTPFetch server.log; fail "https" server.log; }
-	echo "ok $PRETTY_NAME: $(grep -oE '[0-9]+ / [0-9]+ failed individual tests' tests.log), https works"
-	exit 0
+	failed=0
+	for program in luanti luantiserver; do bash /repo/trial/try.sh "/repo/work/check-linux/$name/bin/$program" || failed=1; done
+	exit $failed
 fi
 
 bash trial/source.sh || exit 1 # its games/devtest is the world the https check runs
@@ -46,13 +38,14 @@ trap 'docker rm -fv $(docker ps -aq --filter "name=^$run-") > /dev/null; docker 
 docker network create --ipv6 "$run" > /dev/null || exit 1
 pids=()
 for n in "${!distributions[@]}"; do
-	# A database for each: the tests make and change tables.
+	# A PostgreSQL for each, and in it a database for each program: the tests make and change tables.
 	docker run -d --name "$run-pg$n" --network "$run" -e POSTGRES_USER=minetest -e POSTGRES_PASSWORD=minetest "$POSTGRES_IMAGE" > /dev/null || exit 1
 done
 for n in "${!distributions[@]}"; do
 	timeout 60 bash -c "until docker exec $run-pg$n pg_isready -h 127.0.0.1 -q; do sleep 1; done" || { echo "FAILED: PostgreSQL doesn't start"; exit 1; }
+	for program in luanti luantiserver; do docker exec "$run-pg$n" createdb -U minetest $program || exit 1; done
 	timeout 900 docker run --init --name "$run-$n" --network "$run" -v "$PWD:/repo:ro" \
-		-e MINETEST_POSTGRESQL_CONNECT_STRING="host=$run-pg$n user=minetest password=minetest dbname=minetest" \
+		-e POSTGRES="host=$run-pg$n user=minetest password=minetest" \
 		"${distributions[n]}" bash /repo/trial/check-linux.sh inside > "$checked/$n.log" 2>&1 &
 	pids+=($!)
 done

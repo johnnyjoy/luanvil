@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+%:
+	dh $@ --buildsystem=cmake
+
+# Debian keeps games in /usr/games. Release: debhelper's own "None" would leave Luanti's checks in.
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release -DBUILD_SERVER=TRUE -DRUN_IN_PLACE=FALSE -DCUSTOM_BINDIR=/usr/games \
+		-DREQUIRE_LUAJIT=TRUE -DENABLE_LEVELDB=OFF -DENABLE_REDIS=OFF -DENABLE_SPATIAL=OFF \
+		-DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE
+
+# The tests need a PostgreSQL: trial/check-deb.sh runs them on the installed package.
+override_dh_auto_test:

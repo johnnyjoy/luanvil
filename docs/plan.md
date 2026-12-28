@@ -2,31 +2,25 @@
 
 Each step ends with a check. A step is done when its check passed and its facts are written down here.
 
-## Where it stands (2026-12-27)
+## Where it stands (2026-12-28)
 
-1. **Trial builds: made and tried, then the scripts were changed. Run them again first.**
-   Both zips of Luanti 5.18.1 with SQLite and PostgreSQL were built and checked with the scripts of commit
-   `bad6583`:
+1. **Trial builds: made and checked, without LevelDB,** Luanti 5.18.1 for x64:
 
-   | | Linux x64 | Windows x64 |
-   |---|---|---|
-   | Zip | 20,110,792 bytes | 18,129,572 bytes |
-   | Starts | Debian 12 and 13, Ubuntu 22.04 and 26.04, Fedora 45, Arch, openSUSE Tumbleweed, AlmaLinux 9 | Wine |
-   | Unit tests, map and mod storage in PostgreSQL 17 too | all 368 pass on each | all but the one the official zip fails too |
-   | Downloads over https | works on each but openSUSE | not tried |
+   | | Portable Linux zip | Windows zip | Ubuntu 24.04 packages |
+   |---|---|---|---|
+   | Holds | `luanti`, `luantiserver` | `luanti.exe` | `luanti`, `luanti-server`, `luanti-data` |
+   | Size in bytes | 27,674,462 | 17,911,606 | 4,143,338, 2,293,608 and 4,662,896 |
+   | Tried on | Debian 12 and 13, Ubuntu 22.04 and 26.04, Fedora 45, Arch, openSUSE Tumbleweed, AlmaLinux 9 | Wine | Ubuntu 24.04, installed over its own `minetest` |
+   | Unit tests, map and mod storage in PostgreSQL 17 too | all pass: 363 for the game, 349 for the server | 362 of 363; the official zip fails the same one | all pass: 363 and 349 |
+   | Downloads over https | works on each | works | works |
+
+   The server's package needs no graphics or sound library.
 
    Seen once with earlier trial zips, by hand, with no log kept:
 
    - On real Windows 10 the zip starts, and the unit tests give the same single failure (no PostgreSQL there).
    - The official 5.18.1 Windows zip fails that same test under Wine.
    - On Ubuntu 24.04 a devtest game opened its window and drew the world, in software, with sound off.
-
-   A review then changed every script: folders named by version, a revision number, bounded waits, kept
-   logs, an https check for Windows, and the fix for openSUSE (`OPENSSL_NO_AUTOLOAD_CONFIG` in the triplet
-   file). **Since then only `windows.sh` has run to its end** (from an empty `work/`; it made its zip, which
-   hasn't been checked). `linux.sh` was stopped halfway, and neither check script has run in its new form.
-   That setting OpenSSL to read no file helps on openSUSE was seen with `OPENSSL_CONF=/dev/null`; that the
-   triplet's line does the same is not yet shown.
 2. **Done: this hand-over,** checked twice: once against the sources and the builds, once by a reader
    who had only these files. Nothing is on GitHub, nothing is released, and the launcher still gets the
    official builds.
@@ -36,9 +30,8 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** run `trial/linux.sh`, `trial/windows.sh`, `trial/check-linux.sh` and
-`trial/check-windows.sh`. *Done when* all four end without an error, openSUSE's https included; then put
-the new sizes and results in the table above.
+**First of all:** the packages for Ubuntu 26.04, Debian 12 and Debian 13 (`trial/deb.sh`, `trial/check-deb.sh`).
+*Done when* all three pass their check; then put them in the table above.
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -69,7 +62,8 @@ the new sizes and results in the table above.
    `github.md`, for Linux x64 and Windows x64. The check on real Windows has to be written: a PowerShell
    script that does what `check-windows.sh` does, with a PostgreSQL, accepting only the known failure.
    *Done when* a push builds and checks both without help, and a draft release has both.
-6. **Linux ARM64** (`recipe.md`). `x64` is written out in `linux.sh`, `check-linux.sh` and the triplet's
+6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `deb.sh` and `check-deb.sh` take the
+   processor of the computer they run on. `x64` is written out in `linux.sh`, `check-linux.sh` and the triplet's
    name, and the official `archlinux` image has no ARM version, so the ARM list goes without it.
    *Done when* it passes the same checks on GitHub's ARM machine.
 7. **Mac, both kinds.** GitHub's Macs have no Docker, so the PostgreSQL for the tests is installed there
@@ -91,6 +85,9 @@ the new sizes and results in the table above.
 
 ## Known gaps
 
+- Our `luanti-server` package sets up no service. Debian's does, so who puts ours in its place loses the
+  service, though not the worlds. Decide before the packages are public.
+- How the packages reach players isn't settled (`decisions.md`).
 - libpq in the Windows build can't speak SSL (`recipe.md`).
 - On Windows `TestLua` fails, in the official build too. Worth reporting to Luanti, if the owner agrees.
 - A Linux desktop under Wayland alone, without XWayland, hasn't been tried: SDL's part for drawing window

@@ -9,11 +9,17 @@ refused, but not confirmed in words either: follow it, and say so when it matter
 - **The project is called Luanvil** (Luanti + anvil). On 2026-12-27 GitHub had no repository and no
   account of that name.
 - **It makes builds of Luanti with SQLite and PostgreSQL.** The official Windows and Mac files have no
-  PostgreSQL, and there is no official Linux file at all.
+  PostgreSQL, and there is no official Linux file at all. (Luanti's own package server for Ubuntu has Luanti
+  without PostgreSQL: `platforms.md`.)
 - **The repository is `https://github.com/johnnyjoy/luanvil`,** branch `main`. The owner made it and gave its
   address on 2026-12-28. Nothing has been pushed to it yet.
 - **Commits carry the name JJB and the e-mail address the owner gave** on 2026-12-28. Both are in this
   repository's own git setting; a new clone must set them again.
+- **Each system gets Luanti in the way that is normal there** (2026-12-28), found by research and not by
+  taste. What was found, and what follows for each system, is in `platforms.md`.
+- **"We should cover all that is reasonable"** (2026-12-28), said of processors and distributions.
+- **LevelDB stays out** (2026-12-28). Our builds keep worlds in SQLite or PostgreSQL. A world kept in LevelDB must
+  first be moved to SQLite with a Luanti that has LevelDB (`--migrate`).
 - **It is a repository of its own,** apart from the launcher, so that neither is overloaded.
 - **The builds are made on GitHub's build machines, side by side,** for every system.
 - **"We could very well support all Linux distros on all platforms."** How that is done is proposed below.
@@ -29,27 +35,34 @@ refused, but not confirmed in words either: follow it, and say so when it matter
 - **A recipe, not a fork.** This repository holds no Luanti source, only how to build it. Luanti's source
   is fetched at a fixed tag and built unchanged. If a change is ever needed, it is a small patch file with
   its reason, offered to Luanti first.
-- **Per player, not for the whole computer.** The launcher unpacks a build in its own folder. No
-  administrator's password, no clash with a Luanti the system has.
-- **One Linux zip for each processor (x64, ARM64), for all distributions with glibc,** tested on many of
-  them. No `.deb`, `.rpm` and so on at first: each family has its own recipe and library names, updates
-  need signed package servers, the package clashes with the distribution's own Luanti, and installing
-  needs the password. They can be added one at a time if people ask.
+- **The same parts in every build:** the game with hosting (`--server`), LuaJIT, SQLite, PostgreSQL, curl,
+  OpenSSL, sound and translations. A build that lacks one is a failed build. Redis, SpatialIndex, Prometheus
+  and the text console stay out.
+- **The server program of its own (`luantiserver`) comes with every Linux build,** as the distributions have it.
+  Windows and Mac go without, as Luanti's own files for them do; `luanti --server` hosts there.
+- **Debian and Ubuntu get the packages `luanti`, `luanti-server` and `luanti-data`,** built on each release with
+  that release's libraries. They take the place of the distribution's own, named and divided as Debian does
+  it. The launcher looks for `luanti` (`launcher-contract.md`).
+- **x64 and ARM64 for everything on Linux;** other processors if somebody asks.
+- **Arch, Fedora and openSUSE Tumbleweed get nothing from us:** their own Luanti is current and complete.
+- **One portable Linux zip for each processor (x64, ARM64) is the way out for the rest,** such as Ubuntu 22.04.
+  The launcher unpacks it in its own folder, without the administrator's password.
 - **Alpine and other systems without glibc aren't covered.** They have their own package.
-- **We carry the libraries; the system gives only what must match it:** glibc, the graphics driver
+- **In the portable zip we carry the libraries; the system gives only what must match it:** glibc, the graphics driver
   (OpenGL), and the display and sound systems.
-- **Built on an old system,** AlmaLinux 8 (glibc 2.28), since a program runs on its own glibc or a newer
+- **The portable zip is built on an old system,** AlmaLinux 8 (glibc 2.28), since a program runs on its own glibc or a newer
   one, never on an older. AlmaLinux 8 is supported until 2029-05-31. Debian 11 (glibc 2.31) was
   the first idea; its normal support ended in August 2024, its long-term support 2026-08-31.
-- **LevelDB stays in,** because the official Windows build has it and players may have such worlds. Redis,
-  SpatialIndex and the ncurses console stay out: the official Windows build has none of them.
 - **Luanti's own update notice is off** (`ENABLE_UPDATE_CHECKER=FALSE`): it would send players to the
   official download, which has no PostgreSQL. The launcher tells of updates instead.
-- **Order:** Linux x64 and Windows x64, then Linux ARM64, then Mac, then Steam if wanted. Windows ARM64
-  and Windows 32-bit only if asked for.
+- **Order:** the packages for Debian and Ubuntu, Windows x64, Mac, then ARM64 for Linux, then Steam
+  if wanted. Windows ARM64 and Windows 32-bit only if asked for.
 - **Steam, later, is another shop window for the same files,** not another build.
 
 ## What carrying the libraries costs
+
+This is about the Windows zip, the Mac app and the portable Linux zip. A Debian or Ubuntu package uses the
+system's libraries, and the system renews them.
 
 When curl, OpenSSL, libpq, SQLite, FreeType, libpng or another library we carry has a security fix, the
 player's system can't deliver it. **We must rebuild and release,** and the launcher must bring it to the
@@ -66,3 +79,4 @@ player. A build that is never renewed becomes a danger. This needs, from the fir
 | Which licence do our own scripts have? | LGPL-2.1-or-later, as Luanti | step 4 of the plan |
 | Is the name "Luanti" fine in file names and descriptions? | Yes, always with "unofficial". Asking the Luanti team first is a courtesy that costs little | the first public release |
 | Does the Mac app need Apple's signature? | Not for downloads made by the launcher; yes for people who download it with a browser (Apple's yearly fee) | the first Mac release |
+| How do players get the Debian and Ubuntu packages? | A signed package server, so that `apt` and the launcher find them and updates come by themselves; until then a file to download | the first public release |

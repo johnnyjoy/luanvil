@@ -32,11 +32,23 @@ Read by `src-tauri/src/luanti_get.rs`.
 | Windows 32-bit | `-win32.zip` | not built |
 | Mac, Apple Silicon | `_arm64.zip` | `luanti_<tag>_macos_arm64.zip` |
 | Mac, Intel | `_x86_64.zip` | `luanti_<tag>_macos_x86_64.zip` |
-| Linux x64 | none: the launcher installs the distribution's package | `luanti-<tag>-linux-x64.zip` |
+| Linux x64 | none: the launcher installs the distribution's package (below) | `luanti-<tag>-linux-x64.zip` |
 | Linux ARM64 | none, as above | `luanti-<tag>-linux-arm64.zip` |
 
 The Linux endings are ours to choose. They must not end in `_arm64.zip` or `_x86_64.zip`, which
 would be taken for the Mac's.
+
+## A Linux package
+
+Read by `package()` in `luanti_get.rs` and `programs()` in `luanti_install.rs`, on 2026-12-28 at the same commit.
+
+- The launcher asks `apt-cache policy`, `dnf info`, `pacman -Si` or `zypper info` for `luanti`, then for
+  `minetest`, and installs what it finds with the system's own window for the password (`pkexec`).
+- It takes the version's leading digits and dots: `5.18.1-0luanvil1~ubuntu24.04` is 5.18.1.
+- It finds the program on the PATH, or in `/usr/games`.
+
+So a package of ours needs no change in the launcher, if it is named `luanti` and the system's package
+manager knows of it. A `.deb` the player installs by hand is found and used; one that only lies on GitHub isn't offered.
 
 ## The zip
 
@@ -55,7 +67,8 @@ Read by `luanti_get.rs` (`unpack`), `zip_unpack.rs` and `luanti_install.rs` (`PR
     to `libfoo.so.1.2.3`: link libraries into the program, or ship each as one real file under the
     exact name the program asks for.
 11. **Only the program itself is made executable.** Every other file loses its permission to run. No
-    start scripts, no helper programs.
+    start scripts, no helper programs. (`bin/luantiserver` in the Linux zip is for people who unpack it by hand;
+    the launcher doesn't use it.)
 12. **`<program> --version` answers within 5 seconds,** and its first line is `Luanti 5.18.1 (…)`. That
     it does so without a display is our own rule, as the checks have none. The launcher takes the second word, which must start with a digit.
 13. **That version is Luanti's own, with nothing added.** Never set `VERSION_EXTRA`. The launcher
@@ -90,7 +103,7 @@ Work in the launcher's repository, not here, once the first release is out:
 - `package()` warns when the distribution's package is older than `newest()`. That would then compare it
   with our tags, a fourth number included.
 - `programs()` in `luanti_install.rs` prefers a Luanti on the PATH or in the usual places to the one it
-  downloaded. A player who has the distribution's Luanti would go on using that one, without PostgreSQL.
+  downloaded. A player who has an old Luanti from the distribution would go on using that one.
 - It updates a Luanti it installed. Today it doesn't, and carrying our own libraries makes updates
   necessary (see `decisions.md`).
 - Its texts, in five languages, that say the download is Luanti's own.

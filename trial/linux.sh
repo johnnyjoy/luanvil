@@ -50,10 +50,10 @@ indirect=$(printf "$libraries/lib%s.a " curl ssl crypto fmt bz2 brotlidec brotli
 cmake --fresh -S "$SOURCE" -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_TOOLCHAIN_FILE="$vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_MANIFEST_DIR="$trial/manifest" \
 	-DVCPKG_OVERLAY_TRIPLETS="$trial/triplets" -DVCPKG_OVERLAY_PORTS="$trial/ports" -DVCPKG_TARGET_TRIPLET=$triplet -DVCPKG_HOST_TRIPLET=$triplet \
-	-DRUN_IN_PLACE=FALSE -DCUSTOM_SHAREDIR=. -DCUSTOM_BINDIR=bin -DCUSTOM_LOCALEDIR=locale -DCUSTOM_DOCDIR=doc -DCUSTOM_EXAMPLE_CONF_DIR=. \
+	-DBUILD_SERVER=TRUE -DRUN_IN_PLACE=FALSE -DCUSTOM_SHAREDIR=. -DCUSTOM_BINDIR=bin -DCUSTOM_LOCALEDIR=locale -DCUSTOM_DOCDIR=doc -DCUSTOM_EXAMPLE_CONF_DIR=. \
 	-DCUSTOM_MANDIR=unix/man -DCUSTOM_XDG_APPS_DIR=unix/applications -DCUSTOM_ICONDIR=unix/icons \
 	-DREQUIRE_LUAJIT=TRUE -DLUA_LIBRARY="$libraries/libluajit-5.1.a" \
-	-DENABLE_REDIS=OFF -DENABLE_SPATIAL=OFF -DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE \
+	-DENABLE_LEVELDB=OFF -DENABLE_REDIS=OFF -DENABLE_SPATIAL=OFF -DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE \
 	-DCMAKE_C_FLAGS=-pthread -DCMAKE_CXX_FLAGS=-pthread -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc -Wl,--as-needed" \
 	-DOpenGL_GL_PREFERENCE=LEGACY "-DCMAKE_CXX_STANDARD_LIBRARIES=-Wl,--start-group $indirect -Wl,--end-group -ldl" \
 	-DCMAKE_INSTALL_PREFIX="$work/$name" > "$work/configure.log" 2>&1 || { tail -40 "$work/configure.log"; exit 1; }
@@ -61,6 +61,6 @@ grep -q 'PostgreSQL backend enabled' "$work/configure.log" || { echo "Configured
 cmake --build "$work/build" -j"$(nproc)" > "$work/build.log" 2>&1 || { tail -40 "$work/build.log"; exit 1; }
 rm -rf "$work/$name"
 cmake --install "$work/build" --strip > "$work/install.log"
-rm -f "$work/$name/bin/minetest" # a link to the old name: the launcher takes no links
+rm -f "$work/$name"/bin/minetest{,server} # links to the old names: the launcher takes no links
 cd "$work" && rm -f "/repo/dist/luanti-$RELEASE-linux-x64.zip" && zip -q -r "/repo/dist/luanti-$RELEASE-linux-x64.zip" "$name"
 echo "made dist/luanti-$RELEASE-linux-x64.zip"

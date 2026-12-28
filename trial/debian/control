@@ -1,0 +1,47 @@
+Source: luanti
+Section: games
+Priority: optional
+Maintainer: JJB <james@catch22.com>
+Homepage: https://github.com/johnnyjoy/luanvil
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13), cmake, gettext,
+ libcurl4-openssl-dev, libfreetype-dev, libgl-dev, libgmp-dev, libjpeg-dev, libjsoncpp-dev,
+ libluajit-5.1-dev, libogg-dev, libopenal-dev, libpng-dev, libpq-dev, libsdl2-dev, libsqlite3-dev,
+ libssl-dev, libvorbis-dev, libzip-dev, libzstd-dev, zlib1g-dev
+
+Package: luanti
+Architecture: any
+Depends: luanti-data (= ${source:Version}), ${shlibs:Depends}, ${misc:Depends}
+Provides: minetest
+Conflicts: minetest
+Replaces: minetest
+Description: voxel game engine, with SQLite and PostgreSQL (unofficial build)
+ Luanti, formerly Minetest, plays and hosts voxel games made by its community.
+ .
+ This is Luanti's own source, unchanged, built by Luanvil with LuaJIT and with
+ worlds in SQLite or PostgreSQL. It isn't made or approved by the Luanti team.
+
+Package: luanti-server
+Architecture: any
+Depends: luanti-data (= ${source:Version}), ${shlibs:Depends}, ${misc:Depends}
+Provides: minetest-server
+Conflicts: minetest-server
+Replaces: minetest-server
+Description: voxel game server, with SQLite and PostgreSQL (unofficial build)
+ The server of Luanti, formerly Minetest, for a computer without a screen. It
+ is the program alone: no service is set up and no game comes with it.
+ .
+ This is Luanti's own source, unchanged, built by Luanvil with LuaJIT and with
+ worlds in SQLite or PostgreSQL. It isn't made or approved by the Luanti team.
+
+Package: luanti-data
+Architecture: all
+Depends: ${misc:Depends}
+Conflicts: minetest-common, minetest-data
+Replaces: minetest-common, minetest-data
+Description: voxel game engine, files its game and its server share
+ What the packages luanti and luanti-server both need.
+ .
+ This is Luanti's own source, unchanged, built by Luanvil with LuaJIT and with
+ worlds in SQLite or PostgreSQL. It isn't made or approved by the Luanti team.

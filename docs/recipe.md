@@ -8,8 +8,11 @@ tried" means just that. All versions are in `trial/versions.sh`.
 | `source.sh` | `work/luanti-<version>`: Luanti's source, refused if it isn't the pinned commit. The others call it |
 | `linux.sh` | `dist/luanti-<release>-linux-x64.zip` |
 | `windows.sh` | `dist/luanti-<release>-win64.zip` |
+| `deb.sh <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `versions.sh` |
 | `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
 | `check-windows.sh` | nothing: runs the Windows zip under Wine, with a PostgreSQL |
+| `check-deb.sh <system>` | nothing: installs the packages over that system's own Luanti and runs game and server, with a PostgreSQL |
+| `try.sh` | nothing: the tests that `check-linux.sh` and `check-deb.sh` share |
 
 `<release>` is Luanti's version, and a fourth number when `LUANVIL_REVISION` is set. Only the zip's name has
 that number: the folder in it and the program's `--version` keep Luanti's own.
@@ -35,7 +38,7 @@ only made again when their folder is gone.
 
 Luanti's own script for its official zip (`util/buildbot/buildwin64.sh`), run in Ubuntu 24.04, plus libpq.
 
-**Measured:** the zip holds the same files as the official one and one more, `bin/libpq.dll`. On real
+**Measured:** the zip holds the same files as the official one, with `bin/libpq.dll` more and `bin/libleveldb.dll` less. On real
 Windows 10 and under Wine it starts, and every unit test passes but one that the official zip fails too
 (`luanti-facts.md`). Under Wine its map and mod storage tests pass against PostgreSQL 17. A real game with
 a window hasn't been played with it yet.
@@ -49,30 +52,48 @@ Traps, each met once:
 - The library to link with is called `libpq.a`, not `libpq.dll.a`.
 - `-DEXTRA_DLL` on the command line replaces the list Luanti's script made. Name the compiler's three
   (`libc++`, `libunwind`, `libwinpthread-1`) again, or the program won't start.
+- `ENABLE_LEVELDB=OFF` isn't enough: Luanti's script names the DLL apart, and it would still be packed. Hence
+  `-DLEVELDB_DLL=`.
 - The zip appears in `<build folder>/build/`.
 
 **Its libpq has no encryption.** Good for a database on the same computer or a trusted network. A server
 that demands SSL refuses it. Adding OpenSSL means building that for Windows too, or taking the MSVC way:
 Luanti tests an MSVC build with vcpkg on every change, and vcpkg has libpq with OpenSSL. Not tried.
 
-## Linux x64
+## Debian and Ubuntu packages
+
+The usual Debian way: `trial/debian/` holds the description and the rules, and `dpkg-buildpackage` does the
+rest inside a container of the release the packages are for. The libraries are the release's own, so
+`apt` brings them and renews them.
+
+- **What is in** is read from the finished packages' `Depends`: `deb.sh` stops when LuaJIT, libpq or another
+  is missing there, or LevelDB is present.
+- **They replace** the distribution's own packages, `minetest` or `luanti`. `check-deb.sh` installs that one
+  first, then ours over it.
+- **The version** `5.18.1-0luanvil1~ubuntu24.04` sorts below a distribution's own `5.18.1-1`, so the
+  distribution's wins once it has the same Luanti.
+- `-DCMAKE_BUILD_TYPE=Release` is given because debhelper would say `None`.
+
+**Measured:** on Ubuntu 24.04 both programs pass every test (`plan.md`). The build took 8 minutes beside another.
+
+## Linux x64, the portable zip
 
 Built in `manylinux_2_28` (AlmaLinux 8, glibc 2.28, GCC 14). vcpkg builds the libraries as static ones
-from the list in `trial/manifest/vcpkg.json`: Luanti's own list, and libpq and LevelDB.
+from the list in `trial/manifest/vcpkg.json`: Luanti's own list, and libpq.
 
 **Three groups of libraries:**
 
 | Group | Which | How |
 |---|---|---|
-| Inside the program | SQLite, libpq, LevelDB, LuaJIT, curl, OpenSSL, SDL2, OpenAL Soft, FreeType, PNG, JPEG, Vorbis, Ogg, zip, zstd, zlib, GMP, JsonCpp, the C++ runtime | static, from vcpkg |
+| Inside the program | SQLite, libpq, LuaJIT, curl, OpenSSL, SDL2, OpenAL Soft, FreeType, PNG, JPEG, Vorbis, Ogg, zip, zstd, zlib, GMP, JsonCpp, the C++ runtime | static, from vcpkg |
 | Opened when the game runs | X11, Wayland, PulseAudio (PipeWire answers for it), ALSA, D-Bus, IBus | SDL and OpenAL look for the player's own |
 | Needed from the start | glibc and `libGL.so.1` | every desktop has them |
 
 The empty packages in `trial/ports/` keep the middle group out of vcpkg's hands. Without them it builds
 PulseAudio, D-Bus and then systemd, which fails on so old a system and would be wrong anyway.
 
-**Measured:** one program of 29 MB, in a zip of 20 MB, needing nothing newer than glibc 2.28. All unit tests
-pass on eight distributions, PostgreSQL's too, and https works on each but openSUSE (below). A game with a window started on
+**Measured:** a game of 29 MB and a server of 17 MB, in a zip of 28 MB. All unit tests
+pass on eight distributions, PostgreSQL's too, and https works on each. A game with a window started on
 Ubuntu 24.04. For comparison, the Luanti 5.17.0 for Ubuntu 24.04 from Luanti's PPA needs 19 libraries
 directly, 94 in all, and glibc 2.38.
 
@@ -94,9 +115,9 @@ Traps, each met once:
   `/etc/ssl/certs`. All eight distributions have at least one of the two in the form it needs.
 - **OpenSSL's settings file:** ours read the player's `/etc/ssl/openssl.cnf`, which is written for the
   system's own OpenSSL. On openSUSE every https download failed with "Out of memory".
-  `OPENSSL_NO_AUTOLOAD_CONFIG` in the triplet file should make it read none (not yet run: `plan.md`). A player's own OpenSSL settings
+  `OPENSSL_NO_AUTOLOAD_CONFIG` in the triplet file makes it read none, and https works there now. A player's own OpenSSL settings
   therefore don't reach the game.
-- **The link `bin/minetest`** is removed: the launcher takes no links.
+- **The links `bin/minetest` and `bin/minetestserver`** are removed: the launcher takes no links.
 - **Luanti's Linux build writes its program into its source folder** (`bin/`) before installing it. So two
   Linux builds must not share one source folder at the same time. The Windows build doesn't write there.
 - **Translations** need the `gettext` tools, which the manifest has.

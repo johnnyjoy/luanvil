@@ -6,6 +6,6 @@
     { "name": "openal-soft", "features": [{ "name": "pulseaudio", "platform": "linux" }] },
     "libvorbis", "libogg", "libjpeg-turbo", "sqlite3", "freetype", "luajit", "gmp", "jsoncpp",
     { "name": "gettext", "features": ["tools"] },
-    "sdl2", "libpq", "leveldb"
+    "sdl2", "libpq"
   ]
 }

@@ -50,9 +50,10 @@ fi
 # EXTRA_DLL replaces the script's own list, so the compiler's three have to be named again.
 runtime=$toolchain/x86_64-w64-mingw32/bin
 EXISTING_MINETEST_DIR=$source bash "$source/util/buildbot/buildwin64.sh" "$work/build" \
-	-DREQUIRE_LUAJIT=TRUE -DENABLE_UPDATE_CHECKER=FALSE \
+	-DREQUIRE_LUAJIT=TRUE -DENABLE_LEVELDB=OFF -DLEVELDB_DLL= -DENABLE_UPDATE_CHECKER=FALSE \
 	-DPostgreSQL_INCLUDE_DIR="$libpq/include" -DPostgreSQL_TYPE_INCLUDE_DIR="$libpq/include" -DPostgreSQL_LIBRARY="$libpq/lib/libpq.a" \
 	"-DEXTRA_DLL=$runtime/libc++.dll;$runtime/libunwind.dll;$runtime/libwinpthread-1.dll;$libpq/bin/libpq.dll" > "$work/build.log" 2>&1 || { tail -40 "$work/build.log"; exit 1; }
 grep -q 'PostgreSQL backend enabled' "$work/build.log" || { echo "Built without PostgreSQL: see $work/build.log"; exit 1; }
+if unzip -l "$work/build/build/luanti-$LUANTI_VERSION-win64.zip" | grep -i leveldb; then echo "LevelDB is in the zip"; exit 1; fi
 cp "$work/build/build/luanti-$LUANTI_VERSION-win64.zip" "/repo/dist/luanti-$RELEASE-win64.zip"
 echo "made dist/luanti-$RELEASE-win64.zip"

@@ -14,5 +14,14 @@ LINUX_IMAGE=quay.io/pypa/manylinux_2_28_x86_64@sha256:277f0f39fe27975b3e40beaab6
 # Ubuntu 24.04, and the PostgreSQL 17 the checks use.
 WINDOWS_IMAGE=ubuntu@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
 POSTGRES_IMAGE=postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+# Ours, after Luanti's version in a .deb's: it sorts below the distribution's own 5.18.1-1.
+DEB_REVISION=0luanvil1
+# The releases a .deb is made for, each built on itself: trial/deb.sh <name>.
+declare -A DEB_IMAGES=(
+	[ubuntu-24.04]=$WINDOWS_IMAGE
+	[ubuntu-26.04]=ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+	[debian-12]=debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
+	[debian-13]=debian@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+)
 # Luanti's source, unpacked. Everything made is kept by version, so a new version never meets old parts.
 SOURCE=work/luanti-$LUANTI_VERSION
