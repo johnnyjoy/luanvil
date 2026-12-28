@@ -30,8 +30,8 @@ All of them build Luanti with LuaJIT and PostgreSQL, against their own shared li
 
 Everything above is for x64. For ARM64, looked up the same day: Fedora 45 and openSUSE Tumbleweed have their own
 5.18.1; Debian 12 and 13 and Ubuntu 24.04 and 26.04 have every library our packages are built with; Arch has no
-official ARM. The images in `versions.sh` have an ARM64 part under the same checksum, so the recipe should do as
-it is on an ARM computer. That hasn't been tried.
+official ARM. The images in `versions.sh` have an ARM64 part under the same checksum, so the recipe does as
+it is on an ARM computer: GitHub built and checked all four there.
 
 ## Game and server
 
