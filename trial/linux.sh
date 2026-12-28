@@ -46,6 +46,7 @@ indirect=$(printf "$libraries/lib%s.a " curl ssl crypto fmt bz2 brotlidec brotli
 # LUA_LIBRARY: Luanti looks for vcpkg's LuaJIT by the name it has on Windows alone.
 # OpenGL_GL_PREFERENCE: every desktop has libGL.so.1, not every one libOpenGL.so.0.
 # CXX_STANDARD_LIBRARIES: what our libraries need themselves; Luanti names only those it calls.
+# POSITION_INDEPENDENT_CODE, -pie, relro, now: harder to attack, as distributions build their programs.
 # -pthread: with glibc older than 2.34, zstd isn't found without it.
 cmake --fresh -S "$SOURCE" -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_TOOLCHAIN_FILE="$vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_MANIFEST_DIR="$trial/manifest" \
@@ -54,7 +55,8 @@ cmake --fresh -S "$SOURCE" -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
 	-DCUSTOM_MANDIR=unix/man -DCUSTOM_XDG_APPS_DIR=unix/applications -DCUSTOM_ICONDIR=unix/icons \
 	-DREQUIRE_LUAJIT=TRUE -DLUA_LIBRARY="$libraries/libluajit-5.1.a" \
 	-DENABLE_LEVELDB=OFF -DENABLE_REDIS=OFF -DENABLE_SPATIAL=OFF -DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE \
-	-DCMAKE_C_FLAGS=-pthread -DCMAKE_CXX_FLAGS=-pthread -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc -Wl,--as-needed" \
+	-DCMAKE_C_FLAGS=-pthread -DCMAKE_CXX_FLAGS=-pthread -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+	-DCMAKE_EXE_LINKER_FLAGS="-pie -Wl,-z,relro,-z,now -static-libstdc++ -static-libgcc -Wl,--as-needed" \
 	-DOpenGL_GL_PREFERENCE=LEGACY "-DCMAKE_CXX_STANDARD_LIBRARIES=-Wl,--start-group $indirect -Wl,--end-group -ldl" \
 	-DCMAKE_INSTALL_PREFIX="$work/$name" > "$work/configure.log" 2>&1 || { tail -40 "$work/configure.log"; exit 1; }
 grep -q 'PostgreSQL backend enabled' "$work/configure.log" || { echo "Configured without PostgreSQL: see $work/configure.log"; exit 1; }

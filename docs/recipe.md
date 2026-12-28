@@ -94,7 +94,7 @@ from the list in `trial/manifest/vcpkg.json`: Luanti's own list, and libpq.
 The empty packages in `trial/ports/` keep the middle group out of vcpkg's hands. Without them it builds
 PulseAudio, D-Bus and then systemd, which fails on so old a system and would be wrong anyway.
 
-**Measured:** a game of 29 MB and a server of 17 MB, in a zip of 28 MB. All unit tests
+**Measured:** a game of 30 MB and a server of 19 MB, in a zip of 28 MB. All unit tests
 pass on eight distributions, PostgreSQL's too, and https works on each. A game with a window started on
 Ubuntu 24.04. For comparison, the Luanti 5.17.0 for Ubuntu 24.04 from Luanti's PPA needs 19 libraries
 directly, 94 in all, and glibc 2.38.

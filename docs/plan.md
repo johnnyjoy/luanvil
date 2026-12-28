@@ -9,12 +9,13 @@ Each step ends with a check. A step is done when its check passed and its facts 
    | | Portable Linux zip | Windows zip | Ubuntu 24.04 packages |
    |---|---|---|---|
    | Holds | `luanti`, `luantiserver` | `luanti.exe` | `luanti`, `luanti-server`, `luanti-data` |
-   | Size in bytes | 27,674,462 | 17,911,606 | 4,143,338, 2,293,608 and 4,662,896 |
+   | Size in bytes | 28,355,429 | 17,911,606 | 4,143,338, 2,293,608 and 4,662,896 |
    | Tried on | Debian 12 and 13, Ubuntu 22.04 and 26.04, Fedora 45, Arch, openSUSE Tumbleweed, AlmaLinux 9 | Wine | Ubuntu 24.04, installed over its own `minetest` |
    | Unit tests, map and mod storage in PostgreSQL 17 too | all pass: 363 for the game, 349 for the server | 362 of 363; the official zip fails the same one | all pass: 363 and 349 |
    | Downloads over https | works on each | works | works |
 
-   The server's package needs no graphics or sound library.
+   The server's package needs no graphics or sound library. The portable programs load at a random address
+   (PIE) since the last build, as the Ubuntu 24.04 game package does.
 
    **On GitHub** the first run (52366087167, 2026-12-28) built and checked all of it without help: the packages for
    Ubuntu 24.04 and 26.04 and Debian 12 and 13, each on x64 and ARM64, and both zips on x64. Every job
@@ -36,8 +37,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** build the portable Linux zip's programs so that they load at a random address (PIE), as the
-Debian and Ubuntu packages' do. *Done when* `readelf -h` says `DYN` for both and `check-linux.sh` passes.
+**First of all:** the portable zip for ARM64 (step 6), then the check on real Windows (step 5).
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
