@@ -12,7 +12,8 @@ refused, but not confirmed in words either: follow it, and say so when it matter
   PostgreSQL, and there is no official Linux file at all. (Luanti's own package server for Ubuntu has Luanti
   without PostgreSQL: `platforms.md`.)
 - **The repository is `https://github.com/johnnyjoy/luanvil`,** branch `main`. The owner made it and gave its
-  address on 2026-12-28. Nothing has been pushed to it yet.
+  address on 2026-12-28. The owner said to push on 2026-12-28.
+  It is public.
 - **Commits carry the name JJB and the e-mail address the owner gave** on 2026-12-28. Both are in this
   repository's own git setting; a new clone must set them again.
 - **Each system gets Luanti in the way that is normal there** (2026-12-28), found by research and not by

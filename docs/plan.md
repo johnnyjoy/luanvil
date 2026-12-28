@@ -22,7 +22,7 @@ Each step ends with a check. A step is done when its check passed and its facts 
    - The official 5.18.1 Windows zip fails that same test under Wine.
    - On Ubuntu 24.04 a devtest game opened its window and drew the world, in software, with sound off.
 2. **Done: this hand-over,** checked twice: once against the sources and the builds, once by a reader
-   who had only these files. Nothing is on GitHub, nothing is released, and the launcher still gets the
+   who had only these files. Nothing is released, and the launcher still gets the
    official builds.
 
 **Not tried at all yet:** a game played by a person, sound, a real graphics card, the main menu's server
@@ -88,7 +88,8 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 - Our `luanti-server` package sets up no service. Debian's does, so who puts ours in its place loses the
   service, though not the worlds. Decide before the packages are public.
 - How the packages reach players isn't settled (`decisions.md`).
-- libpq in the Windows build can't speak SSL (`recipe.md`).
+- libpq in the Windows build can't speak SSL (`recipe.md`). It isn't needed for a database on the same
+  computer, and is left so until somebody asks.
 - On Windows `TestLua` fails, in the official build too. Worth reporting to Luanti, if the owner agrees.
 - A Linux desktop under Wayland alone, without XWayland, hasn't been tried: SDL's part for drawing window
   frames there (libdecor) isn't in, as AlmaLinux 8 doesn't have it.

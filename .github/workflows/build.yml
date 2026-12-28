@@ -1,0 +1,61 @@
+# Builds and checks everything with the scripts a person runs. It publishes nothing: what was made is
+# kept with the run for three days, to be looked at.
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: ${{ matrix.release }} ${{ matrix.processor }}
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [ubuntu-24.04, ubuntu-26.04, debian-12, debian-13]
+        processor: [x64, arm64]
+    runs-on: ${{ matrix.processor == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - run: trial/deb.sh ${{ matrix.release }}
+      - run: trial/check-deb.sh ${{ matrix.release }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.release }}-${{ matrix.processor }}
+          path: |
+            dist/
+            work/deb-*/*.log
+          retention-days: 3
+
+  zip:
+    name: ${{ matrix.system }} zip x64
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
+        if: matrix.system == 'linux'
+        with:
+          path: work/vcpkg-cache
+          key: vcpkg-${{ hashFiles('trial/versions.sh', 'trial/manifest/**', 'trial/ports/**', 'trial/triplets/**') }}
+          restore-keys: vcpkg-
+      - run: trial/${{ matrix.system }}.sh
+      - if: matrix.system == 'windows'
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y wine wine64
+      - run: trial/check-${{ matrix.system }}.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.system }}-zip-x64
+          path: |
+            dist/
+            work/*/*.log
+          retention-days: 3

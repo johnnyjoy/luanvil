@@ -1,7 +1,12 @@
 # Building on GitHub
 
-A design. **None of it has been run:** nothing has been pushed to the repository yet. The limits are from GitHub's
-own documentation, read on 2026-12-27.
+`.github/workflows/build.yml` builds and checks on every push to `main`, and by hand. Written on 2026-12-28;
+`plan.md` says how its runs went. The rest of this file is the design it comes from, and the limits are
+from GitHub's own documentation, read on 2026-12-27.
+
+**What it does today:** the Debian and Ubuntu packages on x64 and ARM64, the portable Linux zip and the Windows zip
+on x64. Each job builds, checks and keeps its files for three days. **Not in it yet:** the zip for ARM64,
+Mac, real Windows, and releases.
 
 ## What GitHub gives
 
@@ -25,7 +30,7 @@ own documentation, read on 2026-12-27.
 
 ## The workflow
 
-One file, `.github/workflows/build.yml`, started by a push, by hand, and by a version tag.
+The whole design, for when releases come: started by a push, by hand, and by a version tag.
 
 1. **build**: a matrix with one job for each system. It calls the same scripts a person runs, so there
    is one recipe. vcpkg's finished libraries (`work/vcpkg-cache`) are kept in GitHub's cache under a key

@@ -70,6 +70,8 @@ rest inside a container of the release the packages are for. The libraries are t
   is missing there, or LevelDB is present.
 - **They replace** the distribution's own packages, `minetest` or `luanti`. `check-deb.sh` installs that one
   first, then ours over it.
+  Each file must therefore be in the package Debian has it in: with the icons in `luanti` and not in
+  `luanti-data`, installing over Debian 13's stopped ("trying to overwrite").
 - **The version** `5.18.1-0luanvil1~ubuntu24.04` sorts below a distribution's own `5.18.1-1`, so the
   distribution's wins once it has the same Luanti.
 - `-DCMAKE_BUILD_TYPE=Release` is given because debhelper would say `None`.
