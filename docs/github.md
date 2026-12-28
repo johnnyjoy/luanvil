@@ -5,7 +5,8 @@
 from GitHub's own documentation, read on 2026-12-27.
 
 **What it does today:** the Debian and Ubuntu packages on x64 and ARM64, Arch's on x64, the Mac app on both kinds, the portable Linux zip
-on both too, and the Windows zip on x64. Each job builds, checks and keeps its files for three days. **Not in it yet:** real Windows, and releases.
+on both too, and the Windows zip on x64. Each job builds, checks and keeps its files for three days. The Windows zip is then
+tried on real Windows. **Not in it yet:** releases.
 
 ## What GitHub gives
 
@@ -37,7 +38,7 @@ The whole design, for when releases come: started by a push, by hand, and by a v
 2. **check**: each zip on many systems at once. `check-linux.sh` does its eight distributions in one job.
    Every check fetches Luanti's source too (`source.sh`), for `games/devtest`. `check-windows.sh` needs
    Wine, which `ubuntu-24.04` doesn't have: install it. The Windows zip also runs on `windows-2025`, with
-   a check still to be written (`plan.md`, step 5). Each Mac zip runs on its own kind of Mac.
+   the same script and the PostgreSQL that machine has. Each Mac zip runs on its own kind of Mac.
 3. **release**, only for a tag and only when every check passed: makes a **draft** release with the zips.
    A person looks at it and publishes it. Until then the launcher can't see it.
 

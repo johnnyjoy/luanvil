@@ -35,6 +35,8 @@ Each step ends with a check. A step is done when its check passed and its facts 
    - **The Mac app for Intel** crashed in its tests at first (why: `recipe.md`, Mac). With the cure it passes (run
      52399527629): 363 of 363 on macOS 15.8, https works, 18,729,710 bytes, for macOS 12.3 and newer. All 79 of its
      functions with large stacks now keep a frame pointer; 21 did not. No window has been opened with it either.
+   - **The Windows zip on real Windows** (Windows Server 2025, PostgreSQL 17, on GitHub): 1 of 363 tests fails, the known
+     `testLuaDestructors`; https works. It saw only Windows' own folder on its PATH, so the zip lacks no DLL.
 
    Seen once with earlier trial zips, by hand, with no log kept:
 
@@ -50,7 +52,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** the check on real Windows (step 5).
+**First of all:** the libraries' licence texts in the zips and the app (step 4); nothing is released without them.
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -78,15 +80,15 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
    *Done when* both zips are made and checked from the new place, and a check finds a licence file for
    every library inside.
 5. **Put it on GitHub.** First the owner answers the questions in `decisions.md`. Then the workflow of
-   `github.md`, for Linux x64 and Windows x64. The check on real Windows has to be written: a PowerShell
-   script that does what `check-windows.sh` does, with a PostgreSQL, accepting only the known failure.
+   `github.md`, for Linux x64 and Windows x64. Done but for the draft
+   release: `check-windows.sh` runs on real Windows too.
    *Done when* a push builds and checks both without help, and a draft release has both.
 6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `deb.sh` and `check-package.sh` take the
    processor of the computer they run on. `x64` is written out in `linux.sh`, `check-linux.sh` and the triplet's
    name, and the official `archlinux` image has no ARM version, so the ARM list goes without it.
    *Done when* it passes the same checks on GitHub's ARM machine.
-7. **Mac, both kinds.** GitHub's Macs have no Docker, so the PostgreSQL for the tests is installed there
-   (Homebrew has it).
+7. **Mac, both kinds.** GitHub's Macs have no Docker, so `check-mac.sh` builds the PostgreSQL for the
+   tests. Both kinds pass.
    *Done when* the unit tests pass on GitHub's Macs, PostgreSQL's too. A game on a real Mac is a separate
    check, for when there is one.
 8. **Notice what goes stale,** before anything is public. A weekly job that tells when Luanti has a new

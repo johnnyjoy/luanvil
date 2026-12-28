@@ -10,7 +10,7 @@ tried" means just that. All versions are in `trial/versions.sh`.
 | `windows.sh` | `dist/luanti-<release>-win64.zip` |
 | `deb.sh <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `versions.sh` |
 | `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
-| `check-windows.sh` | nothing: runs the Windows zip under Wine, with a PostgreSQL |
+| `check-windows.sh` | nothing: runs the Windows zip, under Wine or on Windows itself, with a PostgreSQL |
 | `rpm.sh <system>` | `dist/luanti-….rpm`, the server's and `luanti-data-….rpm` for Fedora or openSUSE |
 | `arch.sh` | `dist/luanti….pkg.tar.zst`: `luanti`, `luanti-server` and `luanti-common` for Arch |
 | `mac.sh`, `check-mac.sh` | on a Mac: `dist/luanti_<release>_macos_arm64.zip` or `_x86_64.zip`; and tries it |

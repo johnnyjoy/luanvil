@@ -13,6 +13,7 @@ if [ "$(uname -o)" = Msys ]; then
 	postgres=$(cygpath -u "$PGBIN")
 	run=(env "PATH=$(cygpath -S)") # only Windows' own DLLs: one missing from the zip must show
 	flock() { :; } && export -f flock # source.sh's; Git's bash has none, and nothing else runs here
+	unzip() { "$(cygpath -S)/tar" -xf "$2" -C "$4"; } # Git's bash has none; Windows' tar opens zips
 else
 	system="Windows (Wine)"
 	run=(wine)
