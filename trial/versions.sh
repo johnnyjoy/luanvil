@@ -4,7 +4,7 @@ LUANTI_COMMIT=d4692a50d06084b2ad422a8c6b050693563225af
 # Empty for the first build of a Luanti version; 1, 2... for a rebuild of it (docs/launcher-contract.md, rule 3).
 LUANVIL_REVISION=
 RELEASE=$LUANTI_VERSION${LUANVIL_REVISION:+.$LUANVIL_REVISION}
-# libpq for Windows. On Linux vcpkg builds it, in the version its commit has.
+# libpq for Windows, and the server the Mac's check runs. For Linux and Mac vcpkg builds libpq, in the version its commit has.
 POSTGRESQL_VERSION=18.7
 POSTGRESQL_SHA256=441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd
 # The library recipes: the commit Luanti's own vcpkg.json names. manifest/vcpkg.json says it too.

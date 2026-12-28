@@ -31,7 +31,8 @@ Each step ends with a check. A step is done when its check passed and its facts 
    - **The portable zip for ARM64** was built and checked on GitHub (run 52379244953), and passed at its first try.
    - **The Mac app for Apple Silicon** too, in the same run: 363 of 363 tests on macOS 15.8 with PostgreSQL 17, https
      works, 18,212,942 bytes, for macOS 12.3 and newer. It needs nothing but the Mac's own libraries. No window
-     has been opened with it. The Intel one was still being built when this was written.
+     has been opened with it. The Intel one was built too, but
+     crashed in its tests; the reason is known (`recipe.md`, Mac) and the build with the cure is not yet checked.
 
    Seen once with earlier trial zips, by hand, with no log kept:
 

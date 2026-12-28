@@ -114,10 +114,11 @@ jobs:
     timeout-minutes: 180
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_UPGRADE: 1 # for Intel, Homebrew compiles much of it: half an hour for cmake
       HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
-      - run: brew install -q bash flock coreutils autoconf automake autoconf-archive libtool bison flex nasm pkgconf postgresql@17
+      - run: brew install -q bash flock autoconf automake autoconf-archive libtool bison nasm pkgconf
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
         with:
           path: work/vcpkg-cache

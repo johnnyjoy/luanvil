@@ -181,6 +181,15 @@ What holds either way:
 
 - `RUN_IN_PLACE=FALSE`, and `CMAKE_OSX_DEPLOYMENT_TARGET` set: the official 5.18.1 files are for macOS 12.3
   and newer by their names, though Luanti's build job sets 11.3. Look at the program itself (`otool -l`). The libraries need the same target, which a triplet sets with `VCPKG_OSX_DEPLOYMENT_TARGET`.
+- **On Intel the program needs its frame pointers.** The first Intel build crashed in its unit tests at the first
+  C++ exception thrown from a function with a large stack (`decompressZlib`). Luanti asks for
+  `-fomit-frame-pointer`; for such functions Apple's compiler then writes an unwind table that doesn't fit the
+  code, and the crash is in the Mac's unwinder. Measured with a program of ten lines on `macos-15-intel` (Apple
+  clang 17): it dies without `-Xclang -mframe-pointer=all`, and catches its exception with it. A plain
+  `-fno-omit-frame-pointer` would lose to Luanti's flag, which comes later. The official 5.18.1 Intel program has
+  25 functions of the same shape, so it may crash too; that wasn't tried.
+- **Homebrew compiles much of what it installs on Intel.** With its PostgreSQL that took 85 minutes, 26 of them for
+  cmake. So `check-mac.sh` builds the pinned PostgreSQL itself, without extras.
 - `ENABLE_LTO` stays off, its default there.
 - The zip has `luanti.app` at its top and no links. The official one has none.
 - An Apple Silicon program must be signed at least "ad hoc"; the linker does that by itself. Changing the

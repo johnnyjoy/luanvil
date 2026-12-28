@@ -3,7 +3,7 @@
 # dist/luanti_<version>_macos_<processor>.zip, for the processor of the Mac that builds it: arm64 or x86_64.
 #
 #   trial/mac.sh      on a Mac with Xcode and Homebrew, and from Homebrew: bash flock autoconf automake
-#                     autoconf-archive libtool bison flex nasm pkgconf
+#                     autoconf-archive libtool bison nasm pkgconf
 set -euo pipefail
 cd "$(dirname "$0")/.." && . trial/versions.sh
 bash trial/source.sh
@@ -15,8 +15,8 @@ vcpkg=$PWD/work/vcpkg-${VCPKG_COMMIT:0:12}
 zip=$PWD/dist/luanti_${RELEASE}_macos_$(uname -m).zip
 export VCPKG_DEFAULT_BINARY_CACHE=$PWD/work/vcpkg-cache MACOSX_DEPLOYMENT_TARGET=12.3
 mkdir -p "$work" "$VCPKG_DEFAULT_BINARY_CACHE"
-# The Mac's own bison is from 2006; Homebrew keeps the newer ones off the PATH.
-export PATH=$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH
+# The Mac's own bison is from 2006; Homebrew keeps the newer one off the PATH.
+export PATH=$(brew --prefix bison)/bin:$PATH
 
 if [ ! -x "$vcpkg/vcpkg" ]; then
 	[ -d "$vcpkg/.git" ] || git clone -q https://github.com/microsoft/vcpkg.git "$vcpkg"
@@ -29,12 +29,14 @@ libraries=$work/build/vcpkg_installed/$triplet/lib
 indirect=$(printf "$libraries/lib%s.a " curl ssl crypto fmt bz2 brotlidec brotlicommon z)
 frameworks=$(printf -- '-framework %s ' AudioToolbox AudioUnit CoreAudio CoreFoundation CoreServices Security SystemConfiguration)
 # FIND_FRAMEWORK: our OpenAL Soft, not the Mac's old OpenAL.
+# frame-pointer: on Intel, Luanti's -fomit-frame-pointer makes errors crash the program (docs/recipe.md, Mac).
 cmake --fresh -S "$SOURCE" -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_TOOLCHAIN_FILE="$vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_MANIFEST_DIR="$trial/manifest" \
 	-DVCPKG_OVERLAY_TRIPLETS="$trial/triplets" -DVCPKG_TARGET_TRIPLET="$triplet" -DVCPKG_HOST_TRIPLET="$triplet" \
 	-DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET -DCMAKE_FIND_FRAMEWORK=LAST -DRUN_IN_PLACE=FALSE \
 	-DREQUIRE_LUAJIT=TRUE -DLUA_LIBRARY="$libraries/libluajit-5.1.a" \
 	-DENABLE_LEVELDB=OFF -DENABLE_REDIS=OFF -DENABLE_SPATIAL=OFF -DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE \
+	"-DCMAKE_CXX_FLAGS=-Xclang -mframe-pointer=all" \
 	"-DCMAKE_CXX_STANDARD_LIBRARIES=$indirect $frameworks" \
 	-DCMAKE_INSTALL_PREFIX="$work/app" > "$work/configure.log" 2>&1 || { tail -60 "$work/configure.log"; exit 1; }
 grep -q 'PostgreSQL backend enabled' "$work/configure.log" || { echo "Configured without PostgreSQL: see $work/configure.log"; exit 1; }
