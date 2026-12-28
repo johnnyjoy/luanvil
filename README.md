@@ -11,7 +11,8 @@ problems with these builds here, not to them.
 
 ## What differs from Luanti's own downloads
 
-- PostgreSQL can keep a world's map, players, passwords and mod data.
+- PostgreSQL can keep a world's map, players, passwords and mod data. That is Luanti's own feature; here
+  it has been tested for the map and mod data so far.
 - There is a download for Linux: one zip that runs on most distributions.
 - Luanti's own notice of new versions is off, as it would lead to a download without PostgreSQL.
 

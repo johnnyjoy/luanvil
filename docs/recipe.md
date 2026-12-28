@@ -5,11 +5,28 @@ tried" means just that. All versions are in `trial/versions.sh`.
 
 | Script | Makes |
 |---|---|
-| `source.sh` | `work/luanti`: Luanti's source, refused if it isn't the pinned commit |
-| `linux.sh` | `dist/luanti-<version>-linux-x64.zip` |
-| `windows.sh` | `dist/luanti-<version>-win64.zip` |
+| `source.sh` | `work/luanti-<version>`: Luanti's source, refused if it isn't the pinned commit. The others call it |
+| `linux.sh` | `dist/luanti-<release>-linux-x64.zip` |
+| `windows.sh` | `dist/luanti-<release>-win64.zip` |
 | `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
 | `check-windows.sh` | nothing: runs the Windows zip under Wine, with a PostgreSQL |
+
+`<release>` is Luanti's version, and a fourth number when `LUANVIL_REVISION` is set. Only the zip's name has
+that number: the folder in it and the program's `--version` keep Luanti's own.
+
+What is in `work/`:
+
+| Folder | Holds |
+|---|---|
+| `linux-<version>`, `windows-<version>` | each build and its logs (`configure.log`, `build.log`) |
+| `vcpkg-<commit>` | vcpkg at the pinned commit |
+| `vcpkg-cache` | the Linux libraries once built. Keep it: they are most of the time |
+| `check-linux`, `check-windows` | the zip unpacked, and what each check said (`<number>.log`, in the order of the list in the script; `tests.log`, `server.log`) |
+| `wine` | the Wine folder of the Windows check |
+
+Each finished part is kept for the next run, so a second build is quick. To build from nothing, move
+`work/` away. If a library's settings change, vcpkg notices by itself; Windows' libpq and compiler are
+only made again when their folder is gone.
 
 `work/` and `dist/` aren't in git. The containers the two builds leave behind (`luanvil-linux-<number>`,
 `luanvil-windows-<number>`) can be removed with `docker rm`.
@@ -55,8 +72,9 @@ The empty packages in `trial/ports/` keep the middle group out of vcpkg's hands.
 PulseAudio, D-Bus and then systemd, which fails on so old a system and would be wrong anyway.
 
 **Measured:** one program of 29 MB, in a zip of 20 MB, needing nothing newer than glibc 2.28. All unit tests
-pass on eight distributions, PostgreSQL's too, and https works on each. A game with a window starts on
-Ubuntu 24.04. The Luanti that Ubuntu 24.04 users have needs 19 libraries directly, 94 in all, and glibc 2.38.
+pass on eight distributions, PostgreSQL's too, and https works on each but openSUSE (below). A game with a window started on
+Ubuntu 24.04. For comparison, the Luanti 5.17.0 for Ubuntu 24.04 from Luanti's PPA needs 19 libraries
+directly, 94 in all, and glibc 2.38.
 
 Traps, each met once:
 
@@ -74,23 +92,39 @@ Traps, each met once:
   `/etc/pki/tls/certs/ca-bundle.crt`, and every https download failed on Debian, Ubuntu, Fedora and Arch.
   The triplet file tells curl to remember none; OpenSSL then looks in `/etc/ssl/cert.pem` and
   `/etc/ssl/certs`. All eight distributions have at least one of the two in the form it needs.
+- **OpenSSL's settings file:** ours read the player's `/etc/ssl/openssl.cnf`, which is written for the
+  system's own OpenSSL. On openSUSE every https download failed with "Out of memory".
+  `OPENSSL_NO_AUTOLOAD_CONFIG` in the triplet file should make it read none (not yet run: `plan.md`). A player's own OpenSSL settings
+  therefore don't reach the game.
 - **The link `bin/minetest`** is removed: the launcher takes no links.
-- **Luanti writes its program into its source folder** (`bin/`) before installing it. Two builds must
-  not share `work/luanti` at the same time unless their programs have different names (Linux's `luanti`
-  and Windows' `luanti.exe` do).
+- **Luanti's Linux build writes its program into its source folder** (`bin/`) before installing it. So two
+  Linux builds must not share one source folder at the same time. The Windows build doesn't write there.
 - **Translations** need the `gettext` tools, which the manifest has.
 
 Trap in the check: in a Docker network without IPv6, "localhost" gives the same address twice and
 `TestAddress` fails. `check-linux.sh` makes its network with `--ipv6`.
 
 **Time,** on a computer with 24 threads, both at once: Linux about 10 minutes from nothing, Windows about 4.
-Most of Linux's is the libraries, which are kept in `work/linux/cache` for the next time.
+Most of Linux's is the libraries, which are kept in `work/vcpkg-cache` for the next time.
+
+## The two carry different versions
+
+Linux's libraries come from vcpkg, Windows' from Luanti's ready-made ones, so the same hole can be in one
+and not in the other. In these builds:
+
+| | Linux | Windows |
+|---|---|---|
+| libpq | 18.4 | 18.7 |
+| curl | 8.21.0 | 8.23.0 |
+| SQLite | 3.53.4 | 3.54.1 |
+| zstd | 1.5.7 | 1.6.0 |
 
 ## Linux ARM64
 
 Not tried. Expected to be the same with the image `quay.io/pypa/manylinux_2_28_aarch64` (pin its digest),
 a triplet with `VCPKG_TARGET_ARCHITECTURE arm64`, and `VCPKG_FORCE_SYSTEM_BINARIES=1`, which vcpkg asks
-for on ARM Linux (then `cmake` and `ninja` must come from the image or be installed). Build on a real ARM
+for on ARM Linux (then `cmake` and `ninja` must come from the image or be installed). The digest hasn't
+been looked up. Build on a real ARM
 machine: GitHub has them. The script's `x64` then becomes a variable.
 
 ## Mac
@@ -106,7 +140,7 @@ Not tried; there is no Mac here. Two ways:
 Try the second first, since it shares the manifest; fall back on the first. Either way:
 
 - `RUN_IN_PLACE=FALSE`, and `CMAKE_OSX_DEPLOYMENT_TARGET` set: the official 5.18.1 files are for macOS 12.3
-  and newer. The libraries need the same target, which a triplet sets with `VCPKG_OSX_DEPLOYMENT_TARGET`.
+  and newer by their names, though Luanti's build job sets 11.3. Look at the program itself (`otool -l`). The libraries need the same target, which a triplet sets with `VCPKG_OSX_DEPLOYMENT_TARGET`.
 - `ENABLE_LTO` stays off, its default there.
 - The zip has `luanti.app` at its top and no links. The official one has none.
 - An Apple Silicon program must be signed at least "ad hoc"; the linker does that by itself. Changing the
@@ -116,7 +150,7 @@ Try the second first, since it shares the manifest; fall back on the first. Eith
 
 ## A new Luanti version
 
-1. Change `LUANTI_VERSION` and `LUANTI_COMMIT` in `versions.sh`.
+1. Change `LUANTI_VERSION` and `LUANTI_COMMIT` in `versions.sh`, and empty `LUANVIL_REVISION`.
 2. Compare Luanti's `vcpkg.json` with `manifest/vcpkg.json`: take its new baseline (also into
    `VCPKG_COMMIT`) and any new library.
 3. Go through `luanti-facts.md` against the new source.
@@ -127,4 +161,5 @@ Try the second first, since it shares the manifest; fall back on the first. Eith
 Linux and Mac: move the vcpkg baseline to a commit that has the fix, in both places. That can move other
 libraries too; to move only one, give it an `overrides` entry in the manifest. libpq on Windows: change its
 version and checksum. Luanti's ready-made Windows libraries: wait for Luanti to renew them, or build that
-one here. Then release with a fourth number (`launcher-contract.md`, rule 3).
+one here. Then set `LUANVIL_REVISION` in `versions.sh` to the next
+number and release (`launcher-contract.md`, rules 1 and 3).

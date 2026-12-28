@@ -9,14 +9,17 @@ cd "$(dirname "$0")/.." && . trial/versions.sh
 
 if [ "${1:-}" != inside ]; then
 	bash trial/source.sh
-	exec docker run --name "luanvil-linux-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "$LINUX_IMAGE" bash /repo/trial/linux.sh inside
+	exec docker run --init --name "luanvil-linux-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "$LINUX_IMAGE" bash /repo/trial/linux.sh inside
 fi
 
-work=$PWD/work/linux
+work=$PWD/work/linux-$LUANTI_VERSION
+cache=$PWD/work/vcpkg-cache
+name=luanti-$LUANTI_VERSION-linux-x64
 trial=$PWD/trial
 triplet=x64-linux-luanvil
-trap 'chown -R "$OWNER" "$work" /repo/dist' EXIT
-mkdir -p "$work/cache" dist
+vcpkg=$PWD/work/vcpkg-${VCPKG_COMMIT:0:12}
+trap 'chown -R "$OWNER" "$work" "$cache" "$vcpkg" "/repo/$SOURCE" /repo/dist' EXIT
+mkdir -p "$work" "$cache" "$vcpkg"
 
 # What the player's system has (display, sound): only its headers are used, to open it when the game runs.
 dnf -q -y --enablerepo=powertools install zip unzip tar bison flex perl perl-IPC-Cmd autoconf-archive gperf \
@@ -30,11 +33,12 @@ export PATH=/opt/python/cp312-cp312/bin:$PATH
 cp -n /usr/share/aclocal/ax_*.m4 /usr/local/share/aclocal/
 git config --global --add safe.directory '*'
 
-vcpkg=$work/vcpkg
-[ -d "$vcpkg" ] || git clone -q https://github.com/microsoft/vcpkg.git "$vcpkg"
-git -C "$vcpkg" checkout -q "$VCPKG_COMMIT"
-[ -x "$vcpkg/vcpkg" ] || "$vcpkg/bootstrap-vcpkg.sh" -disableMetrics > /dev/null
-export VCPKG_DEFAULT_BINARY_CACHE=$work/cache
+if [ ! -x "$vcpkg/vcpkg" ]; then
+	[ -d "$vcpkg/.git" ] || git clone -q https://github.com/microsoft/vcpkg.git "$vcpkg"
+	git -C "$vcpkg" checkout -q "$VCPKG_COMMIT"
+	"$vcpkg/bootstrap-vcpkg.sh" -disableMetrics > /dev/null
+fi
+export VCPKG_DEFAULT_BINARY_CACHE=$cache
 
 libraries=$work/build/vcpkg_installed/$triplet/lib
 indirect=$(printf "$libraries/lib%s.a " curl ssl crypto fmt bz2 brotlidec brotlicommon z)
@@ -43,7 +47,7 @@ indirect=$(printf "$libraries/lib%s.a " curl ssl crypto fmt bz2 brotlidec brotli
 # OpenGL_GL_PREFERENCE: every desktop has libGL.so.1, not every one libOpenGL.so.0.
 # CXX_STANDARD_LIBRARIES: what our libraries need themselves; Luanti names only those it calls.
 # -pthread: with glibc older than 2.34, zstd isn't found without it.
-cmake --fresh -S work/luanti -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
+cmake --fresh -S "$SOURCE" -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_TOOLCHAIN_FILE="$vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_MANIFEST_DIR="$trial/manifest" \
 	-DVCPKG_OVERLAY_TRIPLETS="$trial/triplets" -DVCPKG_OVERLAY_PORTS="$trial/ports" -DVCPKG_TARGET_TRIPLET=$triplet -DVCPKG_HOST_TRIPLET=$triplet \
 	-DRUN_IN_PLACE=FALSE -DCUSTOM_SHAREDIR=. -DCUSTOM_BINDIR=bin -DCUSTOM_LOCALEDIR=locale -DCUSTOM_DOCDIR=doc -DCUSTOM_EXAMPLE_CONF_DIR=. \
@@ -52,10 +56,11 @@ cmake --fresh -S work/luanti -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
 	-DENABLE_REDIS=OFF -DENABLE_SPATIAL=OFF -DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE \
 	-DCMAKE_C_FLAGS=-pthread -DCMAKE_CXX_FLAGS=-pthread -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc -Wl,--as-needed" \
 	-DOpenGL_GL_PREFERENCE=LEGACY "-DCMAKE_CXX_STANDARD_LIBRARIES=-Wl,--start-group $indirect -Wl,--end-group -ldl" \
-	-DCMAKE_INSTALL_PREFIX="$work/luanti-$LUANTI_VERSION-linux-x64" > "$work/configure.log" 2>&1 || { tail -40 "$work/configure.log"; exit 1; }
-grep -E '^-- .*(enabled|LuaJIT)' "$work/configure.log"
-grep -q 'PostgreSQL backend enabled' "$work/configure.log" || { echo "Configured without PostgreSQL"; exit 1; }
+	-DCMAKE_INSTALL_PREFIX="$work/$name" > "$work/configure.log" 2>&1 || { tail -40 "$work/configure.log"; exit 1; }
+grep -q 'PostgreSQL backend enabled' "$work/configure.log" || { echo "Configured without PostgreSQL: see $work/configure.log"; exit 1; }
 cmake --build "$work/build" -j"$(nproc)" > "$work/build.log" 2>&1 || { tail -40 "$work/build.log"; exit 1; }
+rm -rf "$work/$name"
 cmake --install "$work/build" --strip > "$work/install.log"
-rm -f "$work/luanti-$LUANTI_VERSION-linux-x64/bin/minetest" # a link to the old name: the launcher takes no links
-cd "$work" && zip -q -r -FS "/repo/dist/luanti-$LUANTI_VERSION-linux-x64.zip" "luanti-$LUANTI_VERSION-linux-x64"
+rm -f "$work/$name/bin/minetest" # a link to the old name: the launcher takes no links
+cd "$work" && rm -f "/repo/dist/luanti-$RELEASE-linux-x64.zip" && zip -q -r "/repo/dist/luanti-$RELEASE-linux-x64.zip" "$name"
+echo "made dist/luanti-$RELEASE-linux-x64.zip"

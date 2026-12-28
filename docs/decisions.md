@@ -36,7 +36,7 @@ refused, but not confirmed in words either: follow it, and say so when it matter
   (OpenGL), and the display and sound systems.
 - **Built on an old system,** AlmaLinux 8 (glibc 2.28), since a program runs on its own glibc or a newer
   one, never on an older. AlmaLinux 8 is supported until 2029-05-31. Debian 11 (glibc 2.31) was
-  the first idea; its normal support ended 2026-08-31.
+  the first idea; its normal support ended in August 2024, its long-term support 2026-08-31.
 - **LevelDB stays in,** because the official Windows build has it and players may have such worlds. Redis,
   SpatialIndex and the ncurses console stay out: the official Windows build has none of them.
 - **Luanti's own update notice is off** (`ENABLE_UPDATE_CHECKER=FALSE`): it would send players to the
@@ -51,7 +51,7 @@ When curl, OpenSSL, libpq, SQLite, FreeType, libpng or another library we carry 
 player's system can't deliver it. **We must rebuild and release,** and the launcher must bring it to the
 player. A build that is never renewed becomes a danger. This needs, from the first public release:
 
-- somebody or something that notices (see `plan.md`, step 9),
+- somebody or something that notices (`plan.md`, step 8),
 - a rebuild of the same Luanti with a fourth version number (`launcher-contract.md`, rule 3),
 - a launcher that updates the Luanti it installed. It doesn't yet.
 
@@ -61,6 +61,6 @@ player. A build that is never renewed becomes a danger. This needs, from the fir
 |---|---|---|
 | Which GitHub account or organisation owns the repository? | An organisation, so it isn't tied to one person | the first push |
 | Which name and e-mail address do its commits carry? Until then this repository's own git setting is a made-up one, so that no private address gets into the history | GitHub's `noreply` address | the first push |
-| Which licence do our own scripts have? | LGPL-2.1-or-later, as Luanti | the first push |
+| Which licence do our own scripts have? | LGPL-2.1-or-later, as Luanti | step 4 of the plan |
 | Is the name "Luanti" fine in file names and descriptions? | Yes, always with "unofficial". Asking the Luanti team first is a courtesy that costs little | the first public release |
 | Does the Mac app need Apple's signature? | Not for downloads made by the launcher; yes for people who download it with a browser (Apple's yearly fee) | the first Mac release |

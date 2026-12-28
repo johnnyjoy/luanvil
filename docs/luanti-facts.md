@@ -20,7 +20,7 @@ the recipe rests on.
 | `ENABLE_POSTGRESQL` | on | Uses `find_package(PostgreSQL)`. Without libpq it says "PostgreSQL not found!" and **carries on without it** |
 | `ENABLE_LEVELDB`, `ENABLE_REDIS`, `ENABLE_SPATIAL`, `ENABLE_OPENSSL`, `ENABLE_CURL` | on | The same: used when found, left out quietly when not |
 | `ENABLE_LUAJIT` / `REQUIRE_LUAJIT` | on / off | Without LuaJIT it uses the much slower bundled Lua. `REQUIRE_LUAJIT=TRUE` makes that an error |
-| `SQLite3`, `Zstd`, `ZLIB`, `Freetype`, `Libzip` ≥ 1.7.2 | required | Stops without them |
+| `SQLite3`, `Zstd`, `ZLIB`; with the client also `Freetype`, `Libzip` ≥ 1.7.2 | required | Stops without them |
 | `RUN_IN_PLACE` | on for Windows, else off | On: files and the player's data are both in the folder above `bin`, and `LUANTI_USER_PATH` is ignored |
 | `BUILD_CLIENT` / `BUILD_SERVER` | on / off | The client program also runs servers (`--server`) |
 | `BUILD_UNITTESTS` | on | Puts `--run-unittests` in the program |
@@ -54,7 +54,7 @@ It logs a warning that the share folder was "found at" the third place. That is 
 | File | How |
 |---|---|
 | Windows zip, `.exe` | From Linux: `util/buildbot/buildwin64.sh`, with the llvm-mingw compiler (`util/buildbot/download_toolchain.sh`) and libraries already built, from `minetest.kitsunemimi.pw/llvm/`, checked against `util/buildbot/sha256sums.txt`. No libpq among them |
-| Mac zips | On a GitHub `macos-15` machine: `util/ci/build_macos.sh`, libraries already built from `luanti-org/luanti_macos_deps`; PostgreSQL, LevelDB and Redis off. The official ones are signed by the Luanti team |
+| Mac zips | On a GitHub `macos-15` machine: `util/ci/build_macos.sh`, libraries already built from `luanti-org/luanti_macos_deps`; PostgreSQL, LevelDB and Redis off. The job builds for macOS 11.3, but the files are named `macos12.3`; why wasn't found. The official ones hold a signature (`_CodeSignature`); whose wasn't checked |
 | Windows, MSVC | Tested on every change, not released: `.github/workflows/windows.yml`, libraries from vcpkg (`vcpkg.json`), `ENABLE_POSTGRESQL=OFF` |
 | Linux | No official file. `.github/workflows/linux.yml` only tests |
 
@@ -65,7 +65,7 @@ no PostgreSQL.
 
 - `luanti --run-unittests`: about 370 tests, some 10 seconds, no display needed. With
   `MINETEST_POSTGRESQL_CONNECT_STRING='host=… user=… password=… dbname=…'` set it also tests the map
-  and mod storage on PostgreSQL. **Give it an empty database of its own:** it makes and changes tables.
+  and mod storage on PostgreSQL, but not players or passwords. **Give it an empty database of its own:** it makes and changes tables.
 - **Known failure on Windows:** `TestLua` / `testLuaDestructors` fails ("did_destruct"), so the tests
   end with exit code 1. The official 5.18.1 zip fails the same one under Wine, and our trial build
   fails it under Wine and on real Windows alike. So on Windows accept exactly this one failure and no other.

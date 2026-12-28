@@ -1,8 +1,9 @@
 # What the launcher needs from a build
 
 The launcher (a separate project; `LOCAL.md` says where it is) downloads a build,
-checks it, unpacks it, runs it once and keeps it if it runs. A zip that breaks a rule below is
-refused or doesn't start. Every rule was read from the launcher's code on 2026-12-27, at its commit
+checks it, unpacks it, runs it once and keeps it if it runs. A zip that breaks a rule below is mostly
+refused or doesn't start. Breaking 1, 3, 14, 16 or 18 is worse: it seems to work, and players get an old
+version, the wrong folder or a loose window. Every rule was read from the launcher's code on 2026-12-27, at its commit
 `da5b618`; the file that sets it is named. Read that file again before changing anything here.
 
 ## The release
@@ -11,7 +12,8 @@ Read by `src-tauri/src/luanti_get.rs`.
 
 1. **GitHub's newest release.** The launcher asks
    `https://api.github.com/repos/<owner>/<repo>/releases/latest`. A draft or a pre-release is never
-   "latest", so either one is a safe way to try a release out. A rebuild of an **older** Luanti
+   "latest": players are safe from both, and the launcher can't be tried with either (`plan.md`, step 9).
+   A rebuild of an **older** Luanti
    (`5.17.0.1` when `5.18.1` is out) must be published with "Set as the latest release" off, or every
    player is offered the old one.
 2. **The tag is numbers and dots only** (`is_version`): `5.18.1` or `5.18.1.2`. `v5.18.1`,
@@ -46,16 +48,16 @@ Read by `luanti_get.rs` (`unpack`), `zip_unpack.rs` and `luanti_install.rs` (`PR
    - Windows: `bin/luanti.exe`
    - Linux: `bin/luanti`
    - Mac: `luanti.app/Contents/MacOS/luanti`
-9. **At most one folder around it.** `luanti-5.18.1/bin/luanti` and `bin/luanti` both work. The
-   wrapping folder is taken off when it is the only thing at the top and has `bin` in it. The Mac's
+9. **At most one folder around it.** `luanti-5.18.1/bin/luanti` and `bin/luanti` both work. A
+   folder that is the only thing at its level is taken off, and so on inwards. Keep to one all the same. The Mac's
    has `luanti.app` itself at the top.
 10. **No links.** A symbolic link in the zip becomes a small text file. So no `libfoo.so.1` pointing
     to `libfoo.so.1.2.3`: link libraries into the program, or ship each as one real file under the
     exact name the program asks for.
 11. **Only the program itself is made executable.** Every other file loses its permission to run. No
     start scripts, no helper programs.
-12. **`<program> --version` answers within 5 seconds, without a display,** and its first line is
-    `Luanti 5.18.1 (…)`. The launcher takes the second word, which must start with a digit.
+12. **`<program> --version` answers within 5 seconds,** and its first line is `Luanti 5.18.1 (…)`. That
+    it does so without a display is our own rule, as the checks have none. The launcher takes the second word, which must start with a digit.
 13. **That version is Luanti's own, with nothing added.** Never set `VERSION_EXTRA`. The launcher
     looks the network protocol up by it, and starts PostgreSQL worlds with the Docker image
     `ghcr.io/luanti-org/luanti:<that version>` (`docker.rs`), so an invented version finds no image.
@@ -81,9 +83,14 @@ Read by `luanti.rs`, `settingtypes.rs` and `games.rs`.
 
 Work in the launcher's repository, not here, once the first release is out:
 
-- `NEWEST` and `FILES` in `luanti_get.rs` point at this repository.
+- `NEWEST` and `FILES` in `luanti_get.rs` point at this repository. They change together: a file whose
+  address doesn't start with `FILES` is refused.
 - `FILE_HERE` gets the two Linux endings. The distribution's package stays as the way out when ours
-  doesn't run there.
+  doesn't run there; that way back has to be written, in `look()`.
+- `package()` warns when the distribution's package is older than `newest()`. That would then compare it
+  with our tags, a fourth number included.
+- `programs()` in `luanti_install.rs` prefers a Luanti on the PATH or in the usual places to the one it
+  downloaded. A player who has the distribution's Luanti would go on using that one, without PostgreSQL.
 - It updates a Luanti it installed. Today it doesn't, and carrying our own libraries makes updates
   necessary (see `decisions.md`).
 - Its texts, in five languages, that say the download is Luanti's own.
