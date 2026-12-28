@@ -9,8 +9,15 @@ POSTGRESQL_VERSION=18.7
 POSTGRESQL_SHA256=441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd
 # The library recipes: the commit Luanti's own vcpkg.json names. manifest/vcpkg.json says it too.
 VCPKG_COMMIT=ddf0518c31a259dcc359fd4c7bcb1ce8a27e9855
-# The old system Linux is built on: AlmaLinux 8, glibc 2.28.
-LINUX_IMAGE=quay.io/pypa/manylinux_2_28_x86_64@sha256:277f0f39fe27975b3e40beaab66f459089f574bd0429b84baa319052a9fada8a
+# The old system the portable Linux zip is built on, for the processor of this computer: AlmaLinux 8, glibc 2.28.
+case $(uname -m) in
+	aarch64 | arm64) # the second is what a Mac says
+		PROCESSOR=arm64
+		LINUX_IMAGE=quay.io/pypa/manylinux_2_28_aarch64@sha256:26d6f1dc5123defd732bff3c3684b6b641176f73f1fedd14bf232193169de671 ;;
+	*)
+		PROCESSOR=x64
+		LINUX_IMAGE=quay.io/pypa/manylinux_2_28_x86_64@sha256:277f0f39fe27975b3e40beaab66f459089f574bd0429b84baa319052a9fada8a ;;
+esac
 # Ubuntu 24.04, and the PostgreSQL 17 the checks use.
 WINDOWS_IMAGE=ubuntu@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
 POSTGRES_IMAGE=postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325

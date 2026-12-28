@@ -6,7 +6,7 @@ tried" means just that. All versions are in `trial/versions.sh`.
 | Script | Makes |
 |---|---|
 | `source.sh` | `work/luanti-<version>`: Luanti's source, refused if it isn't the pinned commit. The others call it |
-| `linux.sh` | `dist/luanti-<release>-linux-x64.zip` |
+| `linux.sh` | `dist/luanti-<release>-linux-x64.zip`, or `-arm64.zip` on an ARM computer |
 | `windows.sh` | `dist/luanti-<release>-win64.zip` |
 | `deb.sh <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `versions.sh` |
 | `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
@@ -144,11 +144,9 @@ and not in the other. In these builds:
 
 ## Linux ARM64
 
-Not tried. Expected to be the same with the image `quay.io/pypa/manylinux_2_28_aarch64` (pin its digest),
-a triplet with `VCPKG_TARGET_ARCHITECTURE arm64`, and `VCPKG_FORCE_SYSTEM_BINARIES=1`, which vcpkg asks
-for on ARM Linux (then `cmake` and `ninja` must come from the image or be installed). The digest hasn't
-been looked up. Build on a real ARM
-machine: GitHub has them. The script's `x64` then becomes a variable.
+The same scripts, run on an ARM computer (GitHub has them): `versions.sh` picks the image by the processor, and
+the triplet `arm64-linux-luanvil` takes everything but the processor from x64's. The packages are built and
+checked this way. **The zip hasn't been built yet.**
 
 ## Mac
 

@@ -32,12 +32,15 @@ jobs:
           retention-days: 3
 
   zip:
-    name: ${{ matrix.system }} zip x64
+    name: ${{ matrix.system }} zip ${{ matrix.processor }}
     strategy:
       fail-fast: false
       matrix:
-        system: [linux, windows]
-    runs-on: ubuntu-24.04
+        include:
+          - { system: linux, processor: x64, machine: ubuntu-24.04 }
+          - { system: linux, processor: arm64, machine: ubuntu-24.04-arm }
+          - { system: windows, processor: x64, machine: ubuntu-24.04 }
+    runs-on: ${{ matrix.machine }}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
@@ -45,8 +48,8 @@ jobs:
         if: matrix.system == 'linux'
         with:
           path: work/vcpkg-cache
-          key: vcpkg-${{ hashFiles('trial/versions.sh', 'trial/manifest/**', 'trial/ports/**', 'trial/triplets/**') }}
-          restore-keys: vcpkg-
+          key: vcpkg-${{ matrix.processor }}-${{ hashFiles('trial/versions.sh', 'trial/manifest/**', 'trial/ports/**', 'trial/triplets/**') }}
+          restore-keys: vcpkg-${{ matrix.processor }}-
       - run: trial/${{ matrix.system }}.sh
       - if: matrix.system == 'windows'
         run: sudo apt-get -qq update && sudo apt-get -qq install -y wine wine64
@@ -54,8 +57,47 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
-          name: ${{ matrix.system }}-zip-x64
+          name: ${{ matrix.system }}-zip-${{ matrix.processor }}
           path: |
             dist/
             work/*/*.log
+          retention-days: 3
+
+  mac:
+    name: mac app ${{ matrix.processor }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { processor: arm64, machine: macos-15 }
+          - { processor: x64, machine: macos-15-intel }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 180
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - run: brew install -q bash flock coreutils autoconf automake autoconf-archive libtool bison flex nasm pkgconf postgresql@17
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
+        with:
+          path: work/vcpkg-cache
+          key: vcpkg-mac-${{ matrix.processor }}-${{ github.run_id }}
+          restore-keys: vcpkg-mac-${{ matrix.processor }}-
+      - run: trial/mac.sh
+      # Also when the build failed: the libraries that were finished are most of the time.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
+        if: always()
+        with:
+          path: work/vcpkg-cache
+          key: vcpkg-mac-${{ matrix.processor }}-${{ github.run_id }}
+      - run: trial/check-mac.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
+        if: always()
+        with:
+          name: mac-app-${{ matrix.processor }}
+          path: |
+            dist/
+            work/mac-*/*.log
+            work/vcpkg-*/buildtrees/*/*.log
           retention-days: 3

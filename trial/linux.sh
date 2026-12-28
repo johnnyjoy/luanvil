@@ -1,6 +1,7 @@
 #!/bin/bash
-# Build Luanti for Linux x64 with SQLite and PostgreSQL, on an old system so that it runs on newer
-# ones, its libraries inside the program. The result is dist/luanti-<version>-linux-x64.zip.
+# Build Luanti for Linux with SQLite and PostgreSQL, on an old system so that it runs on newer
+# ones, its libraries inside the program. The result is dist/luanti-<version>-linux-<processor>.zip,
+# for the processor of the computer that builds it: x64 or arm64.
 #
 #   trial/linux.sh          starts the container (needs Docker)
 #   trial/linux.sh inside   what runs in it: /repo is this repository
@@ -14,9 +15,9 @@ fi
 
 work=$PWD/work/linux-$LUANTI_VERSION
 cache=$PWD/work/vcpkg-cache
-name=luanti-$LUANTI_VERSION-linux-x64
+name=luanti-$LUANTI_VERSION-linux-$PROCESSOR
 trial=$PWD/trial
-triplet=x64-linux-luanvil
+triplet=$PROCESSOR-linux-luanvil
 vcpkg=$PWD/work/vcpkg-${VCPKG_COMMIT:0:12}
 trap 'chown -R "$OWNER" "$work" "$cache" "$vcpkg" "/repo/$SOURCE" /repo/dist' EXIT
 mkdir -p "$work" "$cache" "$vcpkg"
@@ -64,5 +65,5 @@ cmake --build "$work/build" -j"$(nproc)" > "$work/build.log" 2>&1 || { tail -40 
 rm -rf "$work/$name"
 cmake --install "$work/build" --strip > "$work/install.log"
 rm -f "$work/$name"/bin/minetest{,server} # links to the old names: the launcher takes no links
-cd "$work" && rm -f "/repo/dist/luanti-$RELEASE-linux-x64.zip" && zip -q -r "/repo/dist/luanti-$RELEASE-linux-x64.zip" "$name"
-echo "made dist/luanti-$RELEASE-linux-x64.zip"
+cd "$work" && rm -f "/repo/dist/luanti-$RELEASE-linux-$PROCESSOR.zip" && zip -q -r "/repo/dist/luanti-$RELEASE-linux-$PROCESSOR.zip" "$name"
+echo "made dist/luanti-$RELEASE-linux-$PROCESSOR.zip"

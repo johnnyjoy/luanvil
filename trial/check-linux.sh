@@ -8,9 +8,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." && . trial/versions.sh
 # Not pinned, on purpose: these stand for what players have today.
-distributions=(debian:12 debian:13 ubuntu:22.04 ubuntu:26.04 fedora:latest archlinux:latest opensuse/tumbleweed almalinux:9)
+distributions=(debian:12 debian:13 ubuntu:22.04 ubuntu:26.04 fedora:latest opensuse/tumbleweed almalinux:9)
+[ "$PROCESSOR" = x64 ] && distributions+=(archlinux:latest) # Arch has no official ARM
 checked=$PWD/work/check-linux
-name=luanti-$LUANTI_VERSION-linux-x64
+name=luanti-$LUANTI_VERSION-linux-$PROCESSOR
 
 if [ "${1:-}" = inside ]; then
 	. /etc/os-release
@@ -29,9 +30,9 @@ if [ "${1:-}" = inside ]; then
 fi
 
 bash trial/source.sh || exit 1 # its games/devtest is the world the https check runs
-rm -rf "$checked" && mkdir -p "$checked" && unzip -q "dist/luanti-$RELEASE-linux-x64.zip" -d "$checked" || exit 1
+rm -rf "$checked" && mkdir -p "$checked" && unzip -q "dist/luanti-$RELEASE-linux-$PROCESSOR.zip" -d "$checked" || exit 1
 [ -z "$(find "$checked" -type l)" ] || { echo "FAILED: the zip holds links"; exit 1; }
-sha256sum "dist/luanti-$RELEASE-linux-x64.zip"
+sha256sum "dist/luanti-$RELEASE-linux-$PROCESSOR.zip"
 run=luanvil-check-$$
 trap 'docker rm -fv $(docker ps -aq --filter "name=^$run-") > /dev/null; docker network rm "$run" > /dev/null' EXIT
 # With IPv6: without it "localhost" is the same address twice, and Luanti's address test fails.
