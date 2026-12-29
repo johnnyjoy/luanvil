@@ -1,7 +1,7 @@
 # The Windows installer, for winget and for a double click: for one player, without administrator's rights.
 # Worlds and settings are in %APPDATA%\Minetest, as with Luanti's own .exe: nothing here touches them.
 # build/windows gives RELEASE, FILES (the folder to pack) and OUT (the file to make).
-Unicode True
+Target amd64-unicode # Ubuntu's NSIS has it, others may not; a 32-bit one doesn't run under a 64-bit Wine
 !include MUI2.nsh
 !include FileFunc.nsh
 
