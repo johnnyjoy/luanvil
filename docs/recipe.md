@@ -7,10 +7,10 @@ tried" means just that. All versions are in `build/versions`.
 |---|---|
 | `build/source` | `work/luanti-<version>`: Luanti's source, refused if it isn't the pinned commit. The others call it |
 | `build/linux` | `dist/luanti-<release>-linux-x64.zip`, or `-arm64.zip` on an ARM computer |
-| `build/windows` | `dist/luanti-<release>-win64.zip` |
+| `build/windows` | `dist/luanti-<release>-win64.zip`, and `-winget.zip`, the same for `winget` ("Windows x64" below) |
 | `build/deb <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `build/versions` |
 | `check/linux` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
-| `check/windows` | nothing: runs the Windows zip, under Wine or on Windows itself, with a PostgreSQL |
+| `check/windows` | nothing: runs both Windows zips, under Wine or on Windows itself, with a PostgreSQL |
 | `build/rpm <system>` | `dist/luanti-….rpm`, the server's and `luanti-data-….rpm` for Fedora or openSUSE |
 | `build/arch` | `dist/luanti….pkg.tar.zst`: `luanti`, `luanti-server` and `luanti-common` for Arch |
 | `build/mac`, `check/mac` | on a Mac: `dist/luanti_<release>_macos_arm64.zip` or `_x86_64.zip`; and tries it |
@@ -20,6 +20,7 @@ tried" means just that. All versions are in `build/versions`.
 | `build/notes <folder>` | the release page's text, with a link to each file in the folder |
 | `build/repository <packages> <folder>` | the package server's files for every system with packages, signed with the key gpg has |
 | `build/cask <folder>` | `Casks/luanvil.rb`, by which Homebrew installs the Mac app |
+| `build/winget <folder> <folder to make>` | the three files by which `winget` installs the zip made for it |
 | `check/repository <address or folder>` | nothing: installs client and server from that package server on each of them, and sees that they stay ours |
 | `check/try` | nothing: the tests that `check/linux` and `check/package` share |
 
@@ -64,6 +65,13 @@ Traps, each met once:
 - `ENABLE_LEVELDB=OFF` isn't enough: Luanti's script names the DLL apart, and it would still be packed. Hence
   `-DLEVELDB_DLL=`.
 - The zip appears in `<build folder>/build/`.
+
+**Two zips from one build.** The one players unpack keeps their worlds in its own folder, as the official zip does
+(`RUN_IN_PLACE=TRUE`). `winget` can't have that one: an upgrade deletes the old version's folder. **Measured** on
+Windows Server 2025 with the official Luanti, 5.17.0 to 5.18.0: a world in that folder was gone afterwards. So
+`-winget.zip` is built with `RUN_IN_PLACE=FALSE`, as Luanti's own `.exe` is, and keeps worlds in `%APPDATA%\Minetest`.
+On a real Windows 10 its server made its world there, and nothing in its own folder. Luanti's `.exe` itself can't serve
+`winget`: it unpacks, starts the game and leaves nothing to uninstall.
 
 **Its libpq has no encryption.** Good for a database on the same computer or a trusted network. A server
 that demands SSL refuses it. Adding OpenSSL means building that for Windows too, or taking the MSVC way:

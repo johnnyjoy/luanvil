@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build Luanti for Windows x64 with SQLite and PostgreSQL, from Linux: Luanti's own way of making
-# its official zip, with libpq added. The result is dist/luanti-<version>-win64.zip.
+# its official zip, with libpq added. The results are dist/luanti-<release>-win64.zip, which keeps the
+# player's worlds in its own folder, and dist/luanti-<release>-winget.zip, which keeps them in %APPDATA%.
 #
 #   build/windows          starts the container (needs Docker)
 #   build/windows inside   what runs in it: /repo is this repository
@@ -73,3 +74,14 @@ cp "$toolchain"/x86_64-w64-mingw32/share/mingw32/COPYING.{MinGW-w64-runtime,winp
 rm -f "/repo/dist/luanti-$RELEASE-win64.zip" && cp "$work/build/build/$name.zip" "/repo/dist/luanti-$RELEASE-win64.zip"
 cd "$work" && zip -q -r "/repo/dist/luanti-$RELEASE-win64.zip" "$name"
 echo "made dist/luanti-$RELEASE-win64.zip"
+
+# The same again for winget: its upgrades delete the program's folder, and worlds in it would go too.
+# Luanti's own .exe is built with this setting; the two files left out are for making that.
+winget=luanti-$LUANTI_VERSION-winget
+cd "$work/build/build"
+{ cmake -DRUN_IN_PLACE=FALSE . && cmake --build . -j"$(nproc)" && cpack -D CPACK_PACKAGE_FILE_NAME="$winget"; } > "$work/winget.log" 2>&1 || { tail -40 "$work/winget.log"; exit 1; }
+rm -rf "${work:?}/$winget" && mv "$work/$name" "$work/$winget"
+rm -f "/repo/dist/luanti-$RELEASE-winget.zip" && cp "$winget.zip" "/repo/dist/luanti-$RELEASE-winget.zip"
+cd "$work" && zip -q -r "/repo/dist/luanti-$RELEASE-winget.zip" "$winget"
+zip -q -d "/repo/dist/luanti-$RELEASE-winget.zip" "$winget/sfx-launcher.nsi" "$winget/meta.nsh"
+echo "made dist/luanti-$RELEASE-winget.zip"

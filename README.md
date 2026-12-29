@@ -39,7 +39,7 @@ choice there.
 You need Docker, git, zip and unzip, on Linux; for the Mac app, a Mac.
 
     build/linux                  # dist/luanti-5.18.1-linux-x64.zip
-    build/windows                # dist/luanti-5.18.1-win64.zip
+    build/windows                # dist/luanti-5.18.1-win64.zip and -winget.zip
     build/deb ubuntu-24.04       # dist/luanti_….deb, luanti-server_….deb, luanti-data_….deb
     check/linux                  # runs the Linux zip on eight distributions
     check/windows                # runs the Windows zip under Wine (which you need too)

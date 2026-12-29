@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Write the three files by which winget, Windows' package manager, installs a release: what goes to
+# microsoft/winget-pkgs, in manifests/j/johnnyjoy/Luanvil/<version>/.
+#
+#   build/winget <folder with the release's zip for winget> <folder to make>
+set -euo pipefail
+. "$(dirname "$0")/versions"
+sum=$(sha256sum "$1/luanti-$RELEASE-winget.zip" | cut -d' ' -f1)
+mkdir -p "$2" && cd "$2"
+manifest() { # <file's ending> <kind>: its first and last lines around what comes in
+	{
+		echo "# yaml-language-server: \$schema=https://aka.ms/winget-manifest.$2.1.12.0.schema.json"
+		printf 'PackageIdentifier: johnnyjoy.Luanvil\nPackageVersion: %s\n' "$RELEASE"
+		cat
+		printf 'ManifestType: %s\nManifestVersion: 1.12.0\n' "$2"
+	} > "johnnyjoy.Luanvil$1.yaml"
+}
+manifest "" version <<< "DefaultLocale: en-US"
+# ArchiveBinariesDependOnPath: the program needs its DLLs beside it, so its folder goes on the PATH, not a link.
+manifest .installer installer <<END
+InstallerType: zip
+NestedInstallerType: portable
+ArchiveBinariesDependOnPath: true
+Installers:
+- Architecture: x64
+  NestedInstallerFiles:
+  - RelativeFilePath: luanti-$LUANTI_VERSION-winget/bin/luanti.exe
+    PortableCommandAlias: luanti
+  InstallerUrl: https://github.com/johnnyjoy/luanvil/releases/download/$RELEASE/luanti-$RELEASE-winget.zip
+  InstallerSha256: ${sum^^}
+END
+manifest .locale.en-US defaultLocale <<END
+PackageLocale: en-US
+Publisher: Luanvil
+PublisherUrl: https://github.com/johnnyjoy
+PublisherSupportUrl: https://github.com/johnnyjoy/luanvil/issues
+PackageName: Luanvil
+PackageUrl: https://github.com/johnnyjoy/luanvil
+License: "Various open-source licenses (Core files: LGPL-2.1-or-later)"
+LicenseUrl: https://github.com/luanti-org/luanti/blob/$LUANTI_VERSION/LICENSE.txt
+ShortDescription: Unofficial build of Luanti, the voxel game engine, with worlds in SQLite or PostgreSQL.
+Description: |-
+  Luanti's own source, unchanged, built with LuaJIT and with support for worlds in PostgreSQL.
+  It isn't made or approved by the Luanti team.
+Tags:
+- luanti
+- minetest
+- postgresql
+- voxelgame
+ReleaseNotesUrl: https://github.com/johnnyjoy/luanvil/releases/tag/$RELEASE
+END
