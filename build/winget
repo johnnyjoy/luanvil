@@ -2,10 +2,10 @@
 # Write the three files by which winget, Windows' package manager, installs a release: what goes to
 # microsoft/winget-pkgs, in manifests/j/johnnyjoy/Luanvil/<version>/.
 #
-#   build/winget <folder with the release's zip for winget> <folder to make>
+#   build/winget <folder with the release's Windows installer> <folder to make>
 set -euo pipefail
 . "$(dirname "$0")/versions"
-sum=$(sha256sum "$1/luanti-$RELEASE-winget.zip" | cut -d' ' -f1)
+sum=$(sha256sum "$1/luanti-$RELEASE-win64-setup.exe" | cut -d' ' -f1)
 mkdir -p "$2" && cd "$2"
 manifest() { # <file's ending> <kind>: its first and last lines around what comes in
 	{
@@ -16,17 +16,15 @@ manifest() { # <file's ending> <kind>: its first and last lines around what come
 	} > "johnnyjoy.Luanvil$1.yaml"
 }
 manifest "" version <<< "DefaultLocale: en-US"
-# ArchiveBinariesDependOnPath: the program needs its DLLs beside it, so its folder goes on the PATH, not a link.
+# ProductCode: the installer's name in Windows' list of programs, by which winget knows it again.
 manifest .installer installer <<END
-InstallerType: zip
-NestedInstallerType: portable
-ArchiveBinariesDependOnPath: true
+InstallerType: nullsoft
+Scope: user
+UpgradeBehavior: install
+ProductCode: Luanvil
 Installers:
 - Architecture: x64
-  NestedInstallerFiles:
-  - RelativeFilePath: luanti-$LUANTI_VERSION-winget/bin/luanti.exe
-    PortableCommandAlias: luanti
-  InstallerUrl: https://github.com/johnnyjoy/luanvil/releases/download/$RELEASE/luanti-$RELEASE-winget.zip
+  InstallerUrl: https://github.com/johnnyjoy/luanvil/releases/download/$RELEASE/luanti-$RELEASE-win64-setup.exe
   InstallerSha256: ${sum^^}
 END
 manifest .locale.en-US defaultLocale <<END

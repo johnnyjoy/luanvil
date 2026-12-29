@@ -1,7 +1,8 @@
 #!/bin/bash
-# Run dist/'s two Windows zips: do they start, do their tests pass (the map and the mod storage in PostgreSQL
-# too), and can they download over https? On Linux it needs Docker and Wine; on Windows, Git's bash and a
-# PostgreSQL whose programs are in $PGBIN, as on GitHub's machines. No window is opened.
+# Run dist/'s Windows zip and installer: do they start, do their tests pass (the map and the mod storage in
+# PostgreSQL too), can they download over https, and does the installer clean up after itself? On Linux it needs
+# Docker and Wine; on Windows, Git's bash and a PostgreSQL whose programs are in $PGBIN, as on GitHub's machines.
+# No window is opened.
 # What it said is kept in work/check-windows/.
 set -uo pipefail
 cd "$(dirname "$0")/.." && . build/versions
@@ -13,18 +14,20 @@ if [ "$(uname -o)" = Msys ]; then
 	system="$(powershell -NoProfile -Command '(Get-CimInstance Win32_OperatingSystem).Caption' | tr -d '\r')"
 	postgres=$(cygpath -u "$PGBIN")
 	run=(env "PATH=$(cygpath -S)") # only Windows' own DLLs: one missing from the zip must show
+	home=$(cygpath -u "$USERPROFILE")
 	flock() { :; } && export -f flock # build/source's; Git's bash has none, and nothing else runs here
 	unzip() { "$(cygpath -S)/tar" -xf "$2" -C "$4"; } # Git's bash has none; Windows' tar opens zips
 else
 	system="Windows (Wine)"
 	run=(wine)
+	home=$WINEPREFIX/drive_c/users/$(id -un)
 fi
 fail() { echo "FAILED $system: $1"; tail -5 "${2:-/dev/null}"; exit 1; }
 
 bash build/source || exit 1 # its games/devtest is the world the https check runs
 rm -rf "$checked" && mkdir -p "$checked" "$WINEPREFIX" || exit 1
-for zip in win64 winget; do unzip -q "dist/luanti-$RELEASE-$zip.zip" -d "$checked" || exit 1; done
-sha256sum "dist/luanti-$RELEASE-"{win64,winget}.zip
+unzip -q "dist/luanti-$RELEASE-win64.zip" -d "$checked" || exit 1
+sha256sum "dist/luanti-$RELEASE-win64"{.zip,-setup.exe}
 if [ -n "${postgres:-}" ]; then
 	port=55433
 	cd "$checked" && "$postgres/initdb" -D database -U minetest -A trust > postgres.log 2>&1 || fail "initdb" postgres.log
@@ -40,22 +43,33 @@ else
 	port=$(docker port "$database" 5432 | cut -d: -f2)
 fi
 
-for zip in win64 winget; do
-	cd "$checked/luanti-$LUANTI_VERSION-$zip" || exit 1
-	timeout 120 "${run[@]}" bin/luanti.exe --version 2> /dev/null | tr -d '\r' > ../version.log
-	[ "$(head -1 ../version.log)" = "Luanti $LUANTI_VERSION (Windows)" ] || fail "$zip doesn't start"
-	place=$([ $zip = win64 ] && echo 1 || echo 0) # 1: worlds in the program's folder, 0: in %APPDATA%
-	grep -qx "RUN_IN_PLACE=$place" ../version.log || fail "$zip keeps worlds in the wrong place" ../version.log
-	log=../tests-$zip.log
+run_tests() { # <zip or installer> <1: worlds in the program's folder, 0: in %APPDATA%>, in that program's folder
+	local log=$checked/tests-$1.log version=$checked/version-$1.log
+	timeout 120 "${run[@]}" bin/luanti.exe --version 2> /dev/null | tr -d '\r' > "$version"
+	[ "$(head -1 "$version")" = "Luanti $LUANTI_VERSION (Windows)" ] || fail "$1 doesn't start"
+	grep -qx "RUN_IN_PLACE=$2" "$version" || fail "$1 keeps worlds in the wrong place" "$version"
 	MINETEST_POSTGRESQL_CONNECT_STRING="host=127.0.0.1 port=$port user=minetest password=minetest dbname=minetest" \
-		timeout 120 "${run[@]}" bin/luanti.exe --run-unittests 2>&1 | tr -d '\r' > $log
-	grep -q -- '-------- PostgreSQL$' $log || fail "$zip: PostgreSQL wasn't tested" $log
+		timeout 120 "${run[@]}" bin/luanti.exe --run-unittests 2>&1 | tr -d '\r' > "$log"
+	grep -q -- '-------- PostgreSQL$' "$log" || fail "$1: PostgreSQL wasn't tested" "$log"
 	# The official zip fails this one too (docs/luanti-facts.md).
-	[ "$(grep '^\[FAIL\]' $log | sed 's/ - .*//')" = "[FAIL] testLuaDestructors" ] && grep -q 'Unit Test Results' $log || fail "$zip: unit tests" $log
-	echo "ok $system, $zip: $(grep -oE '[0-9]+ / [0-9]+ failed individual tests' $log)"
-done
+	[ "$(grep '^\[FAIL\]' "$log" | sed 's/ - .*//')" = "[FAIL] testLuaDestructors" ] && grep -q 'Unit Test Results' "$log" || fail "$1: unit tests" "$log"
+	echo "ok $system, $1: $(grep -oE '[0-9]+ / [0-9]+ failed individual tests' "$log")"
+}
 
-cd ../"luanti-$LUANTI_VERSION-win64" || exit 1
+# Installed twice, the second time as an upgrade: a file the new version doesn't have must be gone.
+installed=$home/AppData/Local/Programs/Luanvil
+shortcut="$home/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Luanti (Luanvil).lnk"
+[ ! -e "$installed" ] || fail "Luanvil is installed here already: this check would remove it"
+silent() { MSYS2_ARG_CONV_EXCL='*' timeout 120 "${run[@]}" "$1" /S; } # or Git's bash makes a path of /S
+silent "dist/luanti-$RELEASE-win64-setup.exe" && touch "$installed/bin/old.dll" && silent "dist/luanti-$RELEASE-win64-setup.exe" || fail "the installer"
+[ ! -e "$installed/bin/old.dll" ] && [ -f "$shortcut" ] || fail "the installer left an old file, or made no shortcut"
+cd "$installed" && run_tests installer 0
+cd "$checked" && silent "$installed/uninstall.exe"
+for second in {1..30}; do [ -e "$installed" ] || break; sleep 1; done # it goes on in the background
+[ ! -e "$installed" ] && [ ! -e "$shortcut" ] || fail "uninstalling left something"
+
+cd "$checked/luanti-$LUANTI_VERSION-win64" || exit 1
+run_tests zip 1
 mkdir -p games && cp -r "$recipe/$SOURCE/games/devtest" games/
 mkdir -p worlds/check/worldmods/netcheck && cp "$recipe/check/netcheck.lua" worlds/check/worldmods/netcheck/init.lua
 echo 'name = netcheck' > worlds/check/worldmods/netcheck/mod.conf

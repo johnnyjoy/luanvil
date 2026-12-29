@@ -38,8 +38,8 @@ They aren't made or approved by the Luanti team: please bring problems with them
 
 ## Windows and Mac
 
-- **Windows, x64:** $(link "zip" "luanti-*-win64.zip"). Unpack it and start \`bin\\luanti.exe\`. Windows may warn of an unknown publisher:
-  "More info", then "Run anyway". The other one, \`-winget.zip\`, is for Windows' package manager and keeps its worlds in \`%APPDATA%\\Minetest\`.
+- **Windows, x64:** $(link "installer" "luanti-*-win64-setup.exe"), with a Start menu entry and your worlds in \`%APPDATA%\\Minetest\`. Or the $(link "zip" "luanti-*-win64.zip"),
+  which keeps everything in its own folder: unpack it and start \`bin\\luanti.exe\`. Windows may warn of an unknown publisher: "More info", then "Run anyway".
 - **Mac, macOS 12.3 or newer:** $(link "Apple Silicon" "luanti_*_macos_arm64.zip") or $(link "Intel" "luanti_*_macos_x86_64.zip"). It isn't signed with Apple, so macOS stops it the first
   time: allow it in System Settings, "Privacy & Security", "Open Anyway".
 

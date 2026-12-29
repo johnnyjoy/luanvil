@@ -28,7 +28,7 @@ and Luanti comes and is kept up to date with everything else.
 | Fedora 45 | packages: `luanti`, `luanti-server`, `luanti-data` | x64, ARM64 |
 | openSUSE Tumbleweed | packages: `luanti`, `luantiserver`, `luanti-data` | x64, ARM64 |
 | AlmaLinux, Ubuntu 22.04 and others | one portable zip with client and server | x64, ARM64 |
-| Windows | zip with the client, which also hosts | x64 |
+| Windows | installer or zip with the client, which also hosts | x64 |
 | Mac, macOS 12.3 or newer | app with the client, which also hosts | Apple Silicon, Intel |
 
 Arch, Fedora and openSUSE Tumbleweed also have a current Luanti with PostgreSQL of their own, and it is a good
@@ -39,10 +39,10 @@ choice there.
 You need Docker, git, zip and unzip, on Linux; for the Mac app, a Mac.
 
     build/linux                  # dist/luanti-5.18.1-linux-x64.zip
-    build/windows                # dist/luanti-5.18.1-win64.zip and -winget.zip
+    build/windows                # dist/luanti-5.18.1-win64.zip and -win64-setup.exe
     build/deb ubuntu-24.04       # dist/luanti_….deb, luanti-server_….deb, luanti-data_….deb
     check/linux                  # runs the Linux zip on eight distributions
-    check/windows                # runs the Windows zip under Wine (which you need too)
+    check/windows                # runs the Windows zip and installer under Wine (which you need too)
     build/rpm fedora-45          # dist/luanti-….rpm and the others; or opensuse-tumbleweed
     build/arch                   # dist/luanti-….pkg.tar.zst, and the same for -server and -common
     check/package ubuntu-24.04   # installs the packages on that system and runs them

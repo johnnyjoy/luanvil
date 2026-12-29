@@ -86,8 +86,9 @@ Decided by the owner on 2026-12-28: a signed package server of our own, on GitHu
 (<https://johnnyjoy.github.io/luanvil>), filled by GitHub when a release is published. It has Debian and Ubuntu, whose
 own Luanti is old, and Fedora, openSUSE and Arch. `winget` is left for last.
 
-**With `winget`, worlds are in `%APPDATA%\Minetest`,** as with Luanti's own `.exe`; decided by the owner on 2026-12-29. Luanti's
-source has a note that the folder will become `Luanti`. We follow when they do it, with whatever they do for the old folder.
+**`winget` gets an installer,** decided by the owner on 2026-12-29, as a zip loses its command at an upgrade (`recipe.md`, "Windows
+x64"). Its worlds are in `%APPDATA%\Minetest`, as with Luanti's own `.exe`. Luanti's source has a note that the folder will become
+`Luanti`. We follow when they do it, with whatever they do for the old folder.
 
 - **The signing key** is for this alone: `Luanvil packages`, RSA 4096, no end date, fingerprint
   `3F57 6A1E 5218 9BBD C519 A9FD EC4C 40C2 96AF FFC3`. The private half is GitHub's secret `SIGNING_KEY`, and the owner keeps a
