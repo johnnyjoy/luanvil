@@ -47,12 +47,17 @@ Each step ends with a check. A step is done when its check passed and its facts 
    who had only these files. Nothing is released, and the launcher still gets the
    official builds.
 
-**Not tried at all yet:** a game played by a person, sound, a real graphics card, the main menu's server
-list, installing from ContentDB, and a whole world in PostgreSQL (players and passwords included).
+   **The draft release's Windows zip, played on a real Windows 10** with an NVIDIA card (OpenGL 4.6), on 2026-12-28, driven from
+   another computer: the menu, the list of servers, installing a mod from ContentDB, and `devtest` worlds in SQLite and wholly in
+   PostgreSQL 17 on another computer. Blocks placed, the player's place, inventory and mod data were there after a restart, and
+   no SQLite file appeared. Sound was measured at the speakers' output (`devtest`'s own blocks have none), not heard.
+
+**Not tried at all yet:** a login with a password to a server whose world is in PostgreSQL, a real graphics card on Linux or Mac,
+long play, and sound heard by a person.
 
 ## Next
 
-**First of all:** a person plays the draft release once on Windows and once on Linux; the owner publishes it. Then start
+**First of all:** the draft release is played once on Linux (Windows is done); the owner publishes it. Then start
 `packages.yml` by hand, once: the commit this release was built from doesn't have it yet.
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,

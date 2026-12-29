@@ -12,7 +12,7 @@ problems with these builds here, not to them.
 ## What differs from Luanti's own downloads
 
 - PostgreSQL can keep a world's map, players, passwords and mod data. That is Luanti's own feature; here
-  it has been tested for the map and mod data so far.
+  it has been tested, on Windows, with a whole world in it but for logging in with a password.
 - LevelDB is left out: worlds are kept in SQLite or PostgreSQL.
 - Luanti's own notice of new versions is off, as it would lead to a download without PostgreSQL.
 
