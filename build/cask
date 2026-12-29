@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Write Casks/luanvil.rb, by which Homebrew installs the Mac app of a release.
+#
+#   build/cask <folder with the release's two Mac zips>
+set -euo pipefail
+folder=$(realpath "$1")
+cd "$(dirname "$0")/.." && . build/versions
+sum() { sha256sum "$folder/luanti_${RELEASE}_macos_$1.zip" | cut -d' ' -f1; }
+arm=$(sum arm64) intel=$(sum x86_64)
+mkdir -p Casks
+cat > Casks/luanvil.rb <<END
+# Made by build/cask at each release.
+cask "luanvil" do
+  arch arm: "arm64", intel: "x86_64"
+
+  version "$RELEASE"
+  sha256 arm:   "$arm",
+         intel: "$intel"
+
+  url "https://github.com/johnnyjoy/luanvil/releases/download/#{version}/luanti_#{version}_macos_#{arch}.zip"
+  name "Luanvil"
+  desc "Unofficial build of Luanti, the voxel game engine, with PostgreSQL"
+  homepage "https://github.com/johnnyjoy/luanvil"
+
+  conflicts_with cask: "luanti"
+  depends_on macos: :monterey
+
+  app "luanti.app"
+
+  caveats <<~EOS
+    This app isn't signed with Apple, so macOS stops it the first time. Allow it in
+    System Settings, "Privacy & Security", "Open Anyway".
+  EOS
+end
+END

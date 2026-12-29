@@ -8,8 +8,8 @@ needed to build it the same way again. It isn't made or approved by the Luanti t
 problems with these builds here, not to them.
 
 **[Download the newest release](https://github.com/johnnyjoy/luanvil/releases/latest)**: its page says which file is for whom.
-On Debian and Ubuntu, [add the package server](https://johnnyjoy.github.io/luanvil/) once, and Luanti comes and is kept up to
-date with everything else.
+On Debian, Ubuntu, Fedora, openSUSE, Arch and, with Homebrew, the Mac, [add ours once](https://johnnyjoy.github.io/luanvil/),
+and Luanti comes and is kept up to date with everything else.
 
 ## What differs from Luanti's own downloads
 

@@ -1,5 +1,5 @@
-# When a release is published: put its packages for Debian and Ubuntu on the package server (GitHub Pages),
-# signed, and install them from there. The secret SIGNING_KEY is the key's private half.
+# When a release is published: put its Linux packages on the package server (GitHub Pages), signed, and its Mac app
+# in Casks/ for Homebrew, and install them from there. The secret SIGNING_KEY is the key's private half.
 name: packages
 on:
   release:
@@ -23,7 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
       - run: |
-          gh release download --pattern '*.deb' --dir packages # of the latest release; a draft never is
+          sudo apt-get -qq update && sudo apt-get -qq install -y apt-utils createrepo-c libarchive-tools makepkg pacman-package-manager rpm-common zstd
+          gh release download --pattern '*.deb' --pattern '*.rpm' --pattern '*.zst' --dir packages # of the latest release
           gpg --batch --import <<< "$SIGNING_KEY"
           build/repository packages site
         env:
@@ -41,4 +42,45 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
-      - run: mkdir -p work && check/repository https://johnnyjoy.github.io/luanvil
+      - run: check/repository https://johnnyjoy.github.io/luanvil
+
+  cask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+        with:
+          ref: main
+      - run: |
+          gh release download --pattern '*_macos_*.zip' --dir mac
+          build/cask mac
+          git add Casks
+          git diff --cached --quiet && exit
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "The newest release for Homebrew"
+          git push origin main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  check-cask:
+    needs: cask
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    steps:
+      - run: |
+          brew tap johnnyjoy/luanvil https://github.com/johnnyjoy/luanvil
+          brew install --cask johnnyjoy/luanvil/luanvil
+          codesign --verify --deep --strict /Applications/luanti.app
+          version=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          # As a person does with "Open Anyway"; without it macOS would wait for one.
+          xattr -dr com.apple.quarantine /Applications/luanti.app
+          /Applications/luanti.app/Contents/MacOS/luanti --version | tee said
+          grep -q "^Luanti ${version%.[0-9]*}" said
+          brew uninstall --cask luanvil
+        env:
+          GH_TOKEN: ${{ github.token }}

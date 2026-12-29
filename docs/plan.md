@@ -58,7 +58,7 @@ Each step ends with a check. A step is done when its check passed and its facts 
 played on Windows first, and on Linux it drew its menu and a world on a hidden display, in software. From now on a new Luanti is
 built and released by itself (`github.md`); that whole way hasn't been gone yet, as there was no new one.
 
-**First of all:** Fedora, openSUSE and Arch on the package server, then a Homebrew tap (`decisions.md`).
+Fedora, openSUSE and Arch, and a Homebrew tap, came the same day.
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.

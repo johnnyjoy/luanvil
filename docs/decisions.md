@@ -83,14 +83,19 @@ player. A build that is never renewed becomes a danger. This needs, from the fir
 ## How packages reach players
 
 Decided by the owner on 2026-12-28: a signed package server of our own, on GitHub Pages
-(<https://johnnyjoy.github.io/luanvil>), filled by GitHub when a release is published. Debian and Ubuntu first, whose
-own Luanti is old; then Fedora, openSUSE and Arch, a Homebrew tap, and last `winget`.
+(<https://johnnyjoy.github.io/luanvil>), filled by GitHub when a release is published. It has Debian and Ubuntu, whose
+own Luanti is old, and Fedora, openSUSE and Arch. `winget` is left for last.
 
 - **The signing key** is for this alone: `Luanvil packages`, RSA 4096, no end date, fingerprint
   `3F57 6A1E 5218 9BBD C519 A9FD EC4C 40C2 96AF FFC3`. The private half is GitHub's secret `SIGNING_KEY`, and the owner keeps a
   copy. Never in this repository. Whoever has it can give software to everyone who added the server; if it is lost,
   everyone has to add the server again.
-- **Only the newest release is there.** A version takes about 65 MB, and Pages allows 1 GB, with 100 GB a month to download.
+- **Where a system has a current Luanti of its own, ours comes first once the server is added** (a priority of 90 on Fedora and
+  openSUSE, our part above Arch's own in `pacman.conf`): who adds it wants ours. A package installed by hand still gives way.
+- **What is signed:** the lists, which hold each package's checksum; on Arch each package too, as it asks.
+- **Homebrew's tap is this repository** (`Casks/`), so it needs no second one and no key to write to it. The app isn't
+  signed with Apple: Homebrew's own list wouldn't take it, and a player has to allow it once.
+- **Only the newest release is there.** A version takes about 115 MB, and Pages allows 1 GB, with 100 GB a month to download.
 
 ## For the owner to decide
 

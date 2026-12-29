@@ -1,48 +1,118 @@
 #!/usr/bin/env bash
-# Make the package server's files, for GitHub Pages: a signed apt repository for each Debian and Ubuntu, with
-# the one file a player adds. gpg signs with the only key it has. Needs apt-ftparchive (apt-utils).
+# Make the package server's files, for GitHub Pages: a signed repository for each system packages are made for,
+# with the one file a player adds, and the page that says how. gpg signs with the only key it has.
+# Needs, by Ubuntu's names: apt-utils createrepo-c libarchive-tools makepkg
+# pacman-package-manager rpm-common zstd.
 #
 #   build/repository <folder with the packages> <folder to make>
 set -euo pipefail
 . "$(dirname "$0")/versions"
 packages=$(realpath "$1") site=$2
 address=https://johnnyjoy.github.io/luanvil
+sign() { gpg --batch --yes --armor "$@"; }
+count() { [ "$2" = "$3" ] || { echo "$1 has $2 packages, not $3"; exit 1; }; }
 mkdir -p "$site" && cd "$site"
-systems=$(printf '%s\n' "${!PACKAGE_IMAGES[@]}" | grep -E '^(debian|ubuntu)-' | sort)
+sign --export > luanvil.asc
+key=$(gpg --with-colons -k | awk -F: '/^fpr/ { print $10; exit }')
+
+apt_repository() { # <system>, in its folder
+	cp "$packages"/*"${1/-/}"_*.deb .
+	apt-ftparchive packages . > Packages
+	count "$1" "$(grep -c '^Package: ' Packages)" 5
+	gzip -k Packages
+	apt-ftparchive -o APT::FTPArchive::Release::Origin=Luanvil -o APT::FTPArchive::Release::Label=Luanvil release . > ../Release
+	mv ../Release . # made outside, or it would list itself
+	sign --clearsign -o InRelease Release && rm Release
+	cat > luanvil.sources <<-END
+		Types: deb
+		URIs: $address/$1
+		Suites: ./
+		Signed-By:
+		$(sed 's/^$/./; s/^/ /' ../luanvil.asc)
+	END
+}
+
+rpm_repository() { # <system> <its part of the file names>
+	cp "$packages"/*."$2".*.rpm .
+	count "$1" "$(ls | wc -l)" 5
+	createrepo_c -q .
+	sign --detach-sign repodata/repomd.xml
+	cp ../luanvil.asc repodata/repomd.xml.key # where zypper looks
+	# The signed list has each package's checksum. priority: before the system's own Luanti, 99 being usual.
+	cat > luanvil.repo <<-END
+		[luanvil]
+		name=Luanvil
+		baseurl=$address/$1
+		enabled=1
+		autorefresh=1
+		priority=90
+		repo_gpgcheck=1
+		gpgcheck=0
+		pkg_gpgcheck=0
+		gpgkey=$address/luanvil.asc
+	END
+}
+
+arch_repository() {
+	cp "$packages"/*.pkg.tar.zst .
+	count arch "$(ls | wc -l)" 3
+	for package in *.zst; do gpg --batch --detach-sign "$package"; done # Arch wants each one signed
+	repo-add -q --sign --key "$key" luanvil.db.tar.gz ./*.zst
+	for list in db files; do # links, which Pages doesn't serve
+		rm luanvil.$list{,.sig}; mv luanvil.$list.tar.gz luanvil.$list; mv luanvil.$list.tar.gz.sig luanvil.$list.sig
+	done
+	printf '[luanvil]\nServer = %s/arch\n' "$address" > luanvil.conf
+}
+
+how() { # <system>: what a player types
+	case $1 in
+		debian-* | ubuntu-*) echo "sudo wget -O /etc/apt/sources.list.d/luanvil.sources $address/$1/luanvil.sources
+sudo apt update &amp;&amp; sudo apt install luanti" ;;
+		fedora-*) echo "sudo curl -o /etc/yum.repos.d/luanvil.repo $address/$1/luanvil.repo
+sudo dnf install luanti" ;;
+		opensuse-*) echo "sudo curl -o /etc/zypp/repos.d/luanvil.repo $address/$1/luanvil.repo
+sudo zypper install luanti" ;;
+		arch) echo "curl $address/luanvil.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key $key
+sudo curl -o /etc/pacman.d/luanvil.conf $address/arch/luanvil.conf
+sudo sed -i 's|^\[core\]|Include = /etc/pacman.d/luanvil.conf\n\n&amp;|' /etc/pacman.conf
+sudo pacman -Syu luanti" ;;
+	esac
+}
+
+systems=$(printf '%s\n' "${!PACKAGE_IMAGES[@]}" | sort)
 for system in $systems; do
-	mkdir "$system"
-	cp "$packages"/*"${system/-/}"_*.deb "$system/"
-	(
-		cd "$system"
-		apt-ftparchive packages . > Packages
-		[ "$(grep -c '^Package: ' Packages)" = 5 ] || { echo "$system hasn't two clients, two servers and the data"; exit 1; }
-		gzip -k Packages
-		apt-ftparchive -o APT::FTPArchive::Release::Origin=Luanvil -o APT::FTPArchive::Release::Label=Luanvil release . > ../Release
-		mv ../Release . # made outside, or it would list itself
-		gpg --batch --armor --clearsign -o InRelease Release && rm Release
-		cat > luanvil.sources <<-END
-			Types: deb
-			URIs: $address/$system
-			Suites: ./
-			Signed-By:
-			$(gpg --armor --export | sed 's/^$/./; s/^/ /')
-		END
-	)
+	mkdir "$system" && cd "$system"
+	case $system in
+		debian-* | ubuntu-*) apt_repository "$system" ;;
+		fedora-*) rpm_repository "$system" "fc${system#fedora-}" ;;
+		opensuse-*) rpm_repository "$system" suse ;;
+		arch) arch_repository ;;
+		*) echo "What kind of packages has $system?"; exit 1 ;;
+	esac
+	cd ..
 done
 cat > index.html <<END
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Luanvil packages</title>
-<style>body { font: 1.1em/1.5 sans-serif; max-width: 48em; margin: 2em auto; padding: 0 1em } pre { background: #8882; padding: 1em; overflow: auto }</style>
+<style>body { font: 1.1em/1.5 sans-serif; max-width: 52em; margin: 2em auto; padding: 0 1em } pre { background: #8882; padding: 1em; overflow: auto }</style>
 <h1>Luanti with PostgreSQL</h1>
 <p>Unofficial packages of Luanti $LUANTI_VERSION, with worlds in SQLite or PostgreSQL. They aren't made or approved by the
 Luanti team. <a href="https://github.com/johnnyjoy/luanvil">What they are, and where problems go</a>.</p>
-<p>Add your system's once. Luanti and its updates then come like everything else. For the server alone, install <code>luanti-server</code>.</p>
+<p>Add your system's once. Luanti and its updates then come like everything else. For the server alone, install
+<code>luanti-server</code>, on openSUSE <code>luantiserver</code>.</p>
+<p>Arch, Fedora and openSUSE have a current Luanti with PostgreSQL of their own, and it is a good choice. Once ours is added
+there, it comes before theirs. The key's fingerprint is <code>$key</code>.</p>
 $(for system in $systems; do
-	echo "<h2>$(sed 's/^./\u&/; s/-/ /' <<< "$system")</h2>"
-	echo "<pre>sudo wget -O /etc/apt/sources.list.d/luanvil.sources $address/$system/luanvil.sources"
-	echo "sudo apt update &amp;&amp; sudo apt install luanti</pre>"
+	echo "<h2>$(sed 's/^opensuse/openSUSE/; s/^[a-z]/\u&/; s/-\(.\)/ \u\1/; s/^OpenSUSE/openSUSE/' <<< "$system")</h2>"
+	echo "<pre>$(how "$system")</pre>"
 done)
-<p>Other systems: <a href="https://github.com/johnnyjoy/luanvil/releases/latest">files to download</a>.</p>
+<h2>Mac</h2>
+<pre>brew tap johnnyjoy/luanvil https://github.com/johnnyjoy/luanvil
+brew install --cask johnnyjoy/luanvil/luanvil</pre>
+<p>The app isn't signed with Apple, so macOS stops it the first time: allow it in System Settings, "Privacy &amp; Security",
+"Open Anyway".</p>
+<p>Windows and other Linux systems, and all files: <a href="https://github.com/johnnyjoy/luanvil/releases/latest">the release page</a>.</p>
 </html>
 END

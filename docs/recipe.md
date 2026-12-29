@@ -18,8 +18,9 @@ tried" means just that. All versions are in `build/versions`.
 | `build/licences` | the licences for the zips, the Mac app and the packages ("Licences" below); the builds call it |
 | `build/update [<version>]` | the recipe itself: brings it to Luanti's newest release, or stops and says what a person must do |
 | `build/notes <folder>` | the release page's text, with a link to each file in the folder |
-| `build/repository <packages> <folder>` | the package server's files for Debian and Ubuntu, signed with the key gpg has |
-| `check/repository <address or folder>` | nothing: installs client and server from that package server on each Debian and Ubuntu |
+| `build/repository <packages> <folder>` | the package server's files for every system with packages, signed with the key gpg has |
+| `build/cask <folder>` | `Casks/luanvil.rb`, by which Homebrew installs the Mac app |
+| `check/repository <address or folder>` | nothing: installs client and server from that package server on each of them, and sees that they stay ours |
 | `check/try` | nothing: the tests that `check/linux` and `check/package` share |
 
 `<release>` is Luanti's version, and a fourth number when `LUANVIL_REVISION` is set. Only the zip's name has

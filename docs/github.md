@@ -52,9 +52,10 @@ When anything fails there is an issue with the reason, and players keep what the
 tried: delete it to try again. The owner agreed on 2026-12-28 that green builds publish themselves
 after a first release published by hand.
 
-**The package server,** `packages.yml`, when a release is published: `build/repository` makes a signed apt repository for each
-Debian and Ubuntu, Pages serves it, and `check/repository` installs from the real address. Checked here from a folder on
-2026-12-28: all four install, and a changed list and a changed package are both refused. Live since 2026-12-29.
+**The package server,** `packages.yml`, when a release is published: `build/repository` makes a signed repository for each
+system, Pages serves it, and `check/repository` installs from the real address. `build/cask` writes the Homebrew file, and both
+kinds of Mac install from it. Checked here from a folder on 2026-12-29: all seven install, and each of the five kinds tried
+(Debian 12 and 13, Fedora, openSUSE, Arch) refuses a changed list or package. Live since 2026-12-29.
 A release published by a workflow doesn't start another workflow, so `build.yml` starts `packages.yml` itself.
 
 ## Rules for it

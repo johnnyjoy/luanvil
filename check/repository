@@ -1,26 +1,61 @@
 #!/usr/bin/env bash
-# Install client and server from the package server on each Debian and Ubuntu, as a player would. Needs Docker.
+# Install client and server from the package server on each system, as a player would, bring the system up to
+# date and see that they are still ours. Needs Docker. What was said is in work/check-repository/.
 #
 #   check/repository https://johnnyjoy.github.io/luanvil   the real one
 #   check/repository <folder>                              one that build/repository made here
+#   check/repository inside <system> <address>             what runs in each container
 set -uo pipefail
 cd "$(dirname "$0")/.." && . build/versions
-if [ -d "$1" ]; then mount=(-v "$(realpath "$1"):/site:ro") address=file:/site; else mount=() address=$1; fi
+
+if [ "$1" = inside ]; then
+	system=$2 address=$3 server=luanti-server
+	real=https://johnnyjoy.github.io/luanvil
+	get() { curl -sSf "$address/$1" | sed "s|$real|$address|"; }
+	case $system in
+		debian-* | ubuntu-*)
+			export DEBIAN_FRONTEND=noninteractive
+			apt-get -qq update && apt-get -qq install -y --no-install-recommends ca-certificates curl &&
+				get "$system/luanvil.sources" > /etc/apt/sources.list.d/luanvil.sources &&
+				apt-get update -o APT::Update::Error-Mode=any && apt-get -qq install -y --no-install-recommends luanti $server && apt-get -qq upgrade -y || exit 1
+			dpkg-query -W -f '${Package} ${Version}\n' luanti $server > /tmp/have ;;
+		fedora-*)
+			get "$system/luanvil.repo" > /etc/yum.repos.d/luanvil.repo &&
+				dnf -y install --setopt=install_weak_deps=False luanti $server && dnf -y upgrade --refresh luanti $server || exit 1
+			rpm -q luanti $server > /tmp/have ;;
+		opensuse-*)
+			server=luantiserver
+			export ZYPP_SINGLE_RPMTRANS=1
+			get "$system/luanvil.repo" > /etc/zypp/repos.d/luanvil.repo &&
+				zypper -n --gpg-auto-import-keys install --no-recommends luanti $server && zypper -n update --no-recommends luanti $server || exit 1
+			rpm -q luanti $server > /tmp/have ;;
+		arch)
+			pacman-key --init && pacman-key --populate && curl -sSf "$address/luanvil.asc" | pacman-key --add - &&
+				pacman-key --lsign-key "$(gpg --homedir /etc/pacman.d/gnupg --with-colons -k 'Luanvil packages' | awk -F: '/^fpr/ { print $10; exit }')" &&
+				get arch/luanvil.conf > /etc/pacman.d/luanvil.conf &&
+				sed -i 's|^\[core\]|Include = /etc/pacman.d/luanvil.conf\n\n&|' /etc/pacman.conf &&
+				pacman -Syu --noconfirm luanti $server && pacman -Syu --noconfirm || exit 1
+			pacman -Q luanti $server | sed 's/-0\.1$/& (luanvil)/' > /tmp/have ;;
+	esac
+	cat /tmp/have
+	[ "$(grep -c luanvil /tmp/have)" = 2 ] || { echo "Not both are ours"; exit 1; }
+	export PATH=$PATH:/usr/games
+	for program in luanti luantiserver; do
+		[[ "$($program --version | head -1)" == "Luanti $LUANTI_VERSION ("* ]] || { $program --version; exit 1; }
+	done
+	exit
+fi
+
+if [ -d "$1" ]; then mount=(-v "$(realpath "$1"):/site:ro") address=file:///site; else mount=() address=$1; fi
+logs=work/check-repository && mkdir -p $logs
 failed=0 pids=()
-for system in $(printf '%s\n' "${!PACKAGE_IMAGES[@]}" | grep -E '^(debian|ubuntu)-'); do
-	docker run --rm --name "luanvil-check-repository-$system-$$" "${mount[@]}" "${PACKAGE_IMAGES[$system]}" bash -c '
-		export DEBIAN_FRONTEND=noninteractive
-		apt-get -qq update && apt-get -qq install -y --no-install-recommends ca-certificates wget || exit 1
-		if [ -d /site ]; then cp "/site/$1/luanvil.sources" /etc/apt/sources.list.d/; else wget -qO /etc/apt/sources.list.d/luanvil.sources "$2/$1/luanvil.sources"; fi || exit 1
-		sed -i "s|^URIs:.*|URIs: $2/$1|" /etc/apt/sources.list.d/luanvil.sources
-		apt-get update -o APT::Update::Error-Mode=any && apt-get -qq install -y --no-install-recommends luanti luanti-server || exit 1
-		dpkg-query -W -f "\${Package} \${Version}\n" luanti luanti-server luanti-data
-		for program in luanti luantiserver; do [[ "$(/usr/games/$program --version | head -1)" == "Luanti $3 ("* ]] || { /usr/games/$program --version; exit 1; }; done
-	' - "$system" "$address" "$LUANTI_VERSION" > "work/check-repository-$system.log" 2>&1 &
+for system in "${!PACKAGE_IMAGES[@]}"; do
+	docker run --rm --name "luanvil-check-repository-$system-$$" -v "$PWD:/repo:ro" "${mount[@]}" "${PACKAGE_IMAGES[$system]}" \
+		bash /repo/check/repository inside "$system" "$address" > "$logs/$system.log" 2>&1 &
 	pids+=("$! $system")
 done
 for one in "${pids[@]}"; do
-	if wait "${one% *}"; then echo "ok ${one#* }: $(grep '^luanti ' "work/check-repository-${one#* }.log")"
-	else failed=1; echo "FAILED ${one#* }"; tail -8 "work/check-repository-${one#* }.log"; fi
+	if wait "${one% *}"; then echo "ok ${one#* }"
+	else failed=1; echo "FAILED ${one#* }"; tail -12 "$logs/${one#* }.log"; fi
 done
 exit $failed
