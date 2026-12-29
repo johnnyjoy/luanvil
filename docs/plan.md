@@ -52,7 +52,8 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** the draft release (step 5).
+**First of all:** a person plays the draft release once on Windows and once on Linux; the owner publishes it. Then start
+`packages.yml` by hand, once: the commit this release was built from doesn't have it yet.
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -72,8 +73,8 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
    packages carry the licences of what is inside (`recipe.md`, "Licences"). A library without its licence stops the
    build.
 5. **Put it on GitHub.** First the owner answers the questions in `decisions.md`. Then the workflow of
-   `github.md`, for Linux x64 and Windows x64. Done but for the draft
-   release: its job is written and hasn't run.
+   `github.md`, for Linux x64 and Windows x64. Done: the draft of 5.18.1 is
+   there, made on 2026-12-28.
    *Done when* a push builds and checks both without help, and a draft release has both.
 6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `build/deb` and `check/package` take the
    processor of the computer they run on. `x64` is written out in `build/linux`, `check/linux` and the triplet's

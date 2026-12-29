@@ -7,7 +7,8 @@ from GitHub's own documentation, read on 2026-12-27.
 **What it does today:** the Debian and Ubuntu packages on x64 and ARM64, Arch's on x64, the Mac app on both kinds, the portable Linux zip
 on both too, and the Windows zip on x64. Each job builds, checks and keeps its files for three days. The Windows zip is then
 tried on real Windows. Started by hand with "release",
-it also makes a draft release of it all. A daily job (`update.yml`) looks for a new Luanti. Neither has run yet.
+it also makes a draft release of it all, done first on 2026-12-28 (run 52440367548, 38 files). A daily job (`update.yml`)
+looks for a new Luanti; it has run, and found nothing new yet.
 
 ## What GitHub gives
 
