@@ -40,7 +40,8 @@ License: "Various open-source licenses (Core files: LGPL-2.1-or-later)"
 LicenseUrl: https://github.com/luanti-org/luanti/blob/$LUANTI_VERSION/LICENSE.txt
 ShortDescription: Unofficial build of Luanti, the voxel game engine, with worlds in SQLite or PostgreSQL.
 Description: |-
-  Luanti's own source, unchanged, built with LuaJIT and with support for worlds in PostgreSQL.
+  Luanti's own source, built with LuaJIT and with support for worlds in PostgreSQL. One thing is
+  changed: your worlds and settings are kept in %APPDATA%\Luanti.
   It isn't made or approved by the Luanti team.
 Tags:
 - luanti

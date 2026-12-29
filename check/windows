@@ -46,6 +46,10 @@ for zip in win64 winget; do
 	[ "$(head -1 ../version.log)" = "Luanti $LUANTI_VERSION (Windows)" ] || fail "$zip doesn't start"
 	place=$([ $zip = win64 ] && echo 1 || echo 0) # 1: worlds in the program's folder, 0: in %APPDATA%
 	grep -qx "RUN_IN_PLACE=$place" ../version.log || fail "$zip keeps worlds in the wrong place" ../version.log
+	if [ $zip = winget ]; then # in %APPDATA% under Luanti's new name (build/appdata.patch)
+		"${run[@]}" bin/luanti.exe --worldlist path --info 2>&1 | tr -d '\r' > ../place.log
+		grep -qE '\\Roaming\\Luanti([\\/]|$)' ../place.log || fail "winget doesn't use %APPDATA%\\Luanti" ../place.log
+	fi
 	log=../tests-$zip.log
 	MINETEST_POSTGRESQL_CONNECT_STRING="host=127.0.0.1 port=$port user=minetest password=minetest dbname=minetest" \
 		timeout 120 "${run[@]}" bin/luanti.exe --run-unittests 2>&1 | tr -d '\r' > $log

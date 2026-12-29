@@ -69,9 +69,14 @@ Traps, each met once:
 **Two zips from one build.** The one players unpack keeps their worlds in its own folder, as the official zip does
 (`RUN_IN_PLACE=TRUE`). `winget` can't have that one: an upgrade deletes the old version's folder. **Measured** on
 Windows Server 2025 with the official Luanti, 5.17.0 to 5.18.0: a world in that folder was gone afterwards. So
-`-winget.zip` is built with `RUN_IN_PLACE=FALSE`, as Luanti's own `.exe` is, and keeps worlds in `%APPDATA%\Minetest`.
-On a real Windows 10 its server made its world there, and nothing in its own folder. Luanti's `.exe` itself can't serve
+`-winget.zip` is built with `RUN_IN_PLACE=FALSE`, as Luanti's own `.exe` is, and keeps worlds in `%APPDATA%\Luanti`.
+On a real Windows 10 its server made its world in `%APPDATA%`, and nothing in its own folder; that was before the folder's name
+was changed, which `check/windows` looks at. Luanti's `.exe` itself can't serve
 `winget`: it unpacks, starts the game and leaves nothing to uninstall.
+
+**The one change to Luanti's source, `build/appdata.patch`,** is for this zip alone: Luanti still says `%APPDATA%\Minetest`, with a
+note that it will become `Luanti`. When it does, the patch no longer fits and the build stops: delete it then, and look at how
+Luanti brings over the old folder. Until then ours doesn't see worlds that Luanti's `.exe` made in `Minetest`.
 
 **Its libpq has no encryption.** Good for a database on the same computer or a trusted network. A server
 that demands SSL refuses it. Adding OpenSSL means building that for Windows too, or taking the MSVC way:
