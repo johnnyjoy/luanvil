@@ -3,8 +3,8 @@
 Unofficial builds of [Luanti](https://www.luanti.org), the free voxel game engine, with both SQLite and
 PostgreSQL, for Linux, Windows and Mac.
 
-Luanvil is a recipe, not a fork: Luanti's own source at a fixed version, with everything
-needed to build it the same way again. It is unchanged, but for one folder's name in the zip for `winget`. It isn't made or approved by the Luanti team. Please bring
+Luanvil is a recipe, not a fork: Luanti's own source, unchanged, at a fixed version, with everything
+needed to build it the same way again. It isn't made or approved by the Luanti team. Please bring
 problems with these builds here, not to them.
 
 **[Download the newest release](https://github.com/johnnyjoy/luanvil/releases/latest)**: its page says which file is for whom.

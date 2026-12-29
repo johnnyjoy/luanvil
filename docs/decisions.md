@@ -43,7 +43,7 @@ refused, but not confirmed in words either: follow it, and say so when it matter
 
 - **A recipe, not a fork.** This repository holds no Luanti source, only how to build it. Luanti's source
   is fetched at a fixed tag and built unchanged. If a change is ever needed, it is a small patch file with
-  its reason, offered to Luanti first. There is one, for the `winget` zip ("How packages reach players").
+  its reason, offered to Luanti first.
 - **The same parts in every build:** the client with hosting (`--server`), LuaJIT, SQLite, PostgreSQL, curl,
   OpenSSL, sound and translations. A build that lacks one is a failed build. Redis, SpatialIndex, Prometheus
   and the text console stay out.
@@ -86,8 +86,8 @@ Decided by the owner on 2026-12-28: a signed package server of our own, on GitHu
 (<https://johnnyjoy.github.io/luanvil>), filled by GitHub when a release is published. It has Debian and Ubuntu, whose
 own Luanti is old, and Fedora, openSUSE and Arch. `winget` is left for last.
 
-**With `winget`, worlds are in `%APPDATA%\Luanti`,** decided by the owner on 2026-12-29: the name Luanti means to change to, so
-nobody has to move later. It takes a one-line patch (`recipe.md`, "Windows x64"). Linux and Mac keep Luanti's present folders.
+**With `winget`, worlds are in `%APPDATA%\Minetest`,** as with Luanti's own `.exe`; decided by the owner on 2026-12-29. Luanti's
+source has a note that the folder will become `Luanti`. We follow when they do it, with whatever they do for the old folder.
 
 - **The signing key** is for this alone: `Luanvil packages`, RSA 4096, no end date, fingerprint
   `3F57 6A1E 5218 9BBD C519 A9FD EC4C 40C2 96AF FFC3`. The private half is GitHub's secret `SIGNING_KEY`, and the owner keeps a
