@@ -7,7 +7,7 @@ from GitHub's own documentation, read on 2026-12-27.
 **What it does today:** the Debian and Ubuntu packages on x64 and ARM64, Arch's on x64, the Mac app on both kinds, the portable Linux zip
 on both too, and the Windows zip on x64. Each job builds, checks and keeps its files for three days. The Windows zip is then
 tried on real Windows. Started by hand with "release",
-it also makes a draft release of it all, done first on 2026-12-28 (run 52440367548, 38 files). A daily job (`update.yml`)
+it also releases it all; the first was made on 2026-12-28 (run 52440367548, 38 files). A daily job (`update.yml`)
 looks for a new Luanti; it has run, and found nothing new yet.
 
 ## What GitHub gives
@@ -41,22 +41,21 @@ Started by a push to `main`, by hand, and by the daily job.
    Every check fetches Luanti's source too (`build/source`), for `games/devtest`. `check/windows` needs
    Wine, which `ubuntu-24.04` doesn't have: install it. The Windows zip also runs on `windows-2025`, with
    the same script and the PostgreSQL that machine has. Each Mac zip runs on its own kind of Mac.
-3. **release**, only when asked for and only when every check passed: makes a **draft** release with every file, and
-   a table of links to them (`build/notes`), which stops when a file is missing. To make one: `gh workflow run build.yml -f release=true`.
-   Publishing it makes the tag.
-   A person looks at it and publishes it. Until then the launcher can't see it.
+3. **release**, only when asked for (`gh workflow run build.yml -f release=true`) and only when every check passed: publishes
+   every file, with a table of links to them (`build/notes`), which stops when a file is missing. Then it starts the package
+   server. The files of each job are fetched into a folder of their own: x64 and ARM64 both make the data packages, and
+   fetched into one folder at once, Ubuntu 26.04's got damaged in the first release. It was replaced the same hour.
 
 **A new Luanti,** `update.yml`, every day: `build/update` brings the recipe to Luanti's newest release on a branch
-`luanti-<version>`, and starts the build there with "release". When all passes, `main` gets the commit and there is a draft.
+`luanti-<version>`, and starts the build there with "release". When all passes, `main` gets the commit and the release is published.
 When anything fails there is an issue with the reason, and players keep what they have. The branch says that a version was
-tried: delete it to try again. The owner agreed on 2026-12-28 that after a first release published by hand, green builds
-publish themselves: take `--draft` out of `build.yml` then.
+tried: delete it to try again. The owner agreed on 2026-12-28 that green builds publish themselves
+after a first release published by hand.
 
 **The package server,** `packages.yml`, when a release is published: `build/repository` makes a signed apt repository for each
 Debian and Ubuntu, Pages serves it, and `check/repository` installs from the real address. Checked here from a folder on
-2026-12-28: all four install, and a changed list and a changed package are both refused. Not run on GitHub yet, as nothing is
-published. A release published by a workflow doesn't start another workflow: once `--draft` goes, `build.yml` has to
-start `packages.yml` itself.
+2026-12-28: all four install, and a changed list and a changed package are both refused. Live since 2026-12-29.
+A release published by a workflow doesn't start another workflow, so `build.yml` starts `packages.yml` itself.
 
 ## Rules for it
 

@@ -1,6 +1,6 @@
 # Builds and checks everything with the scripts a person runs. What was made is kept with the run for three
-# days, to be looked at. Started with "release", it also makes a draft release when every check passed: only the
-# owner sees it, and publishes it by hand, which makes the tag too. update.yml starts it so for a new Luanti.
+# days, to be looked at. Started with "release", it also publishes a release when every check passed, and fills the
+# package server. update.yml starts it so for a new Luanti.
 name: build
 on:
   push:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Make a draft release when every check passes
+        description: Publish a release when every check passes
         type: boolean
         default: false
 permissions:
@@ -170,29 +170,32 @@ jobs:
           retention-days: 3
 
   release:
-    name: draft release
+    name: release
     if: inputs.release
     needs: [deb, rpm, arch, zip, windows, mac]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 8.0.2
         with:
-          path: made
-          merge-multiple: true
+          path: made # a folder for each job: x64 and ARM64 both make the data packages, and at once they'd get mixed
       - run: |
           . build/versions
-          cd made/dist
+          mkdir release
+          for folder in made/*/dist; do cp "$folder"/* release/; done
+          cd release
           for file in *~*; do mv "$file" "${file//\~/.}"; done # GitHub would rename them so, and the links not fit
-          ../../build/notes . > ../notes.md
+          ../build/notes . > ../notes.md
           # A new Luanti was built on a branch of its own; now that it passed, main has it too.
           [ "$GITHUB_REF_NAME" = main ] || git push origin "HEAD:main"
-          gh release create "$RELEASE" --draft --target "$GITHUB_SHA" --title "Luanti $RELEASE, unofficial build with PostgreSQL" --notes-file ../notes.md ./*
+          gh release create "$RELEASE" --latest --target "$GITHUB_SHA" --title "Luanti $RELEASE, unofficial build with PostgreSQL" --notes-file ../notes.md ./*
+          gh workflow run packages.yml --ref main # a release made by a workflow doesn't start it
 
   failed:
     name: tell that it failed

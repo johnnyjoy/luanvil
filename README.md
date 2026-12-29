@@ -7,7 +7,9 @@ Luanvil is a recipe, not a fork: Luanti's own source, unchanged, at a fixed vers
 needed to build it the same way again. It isn't made or approved by the Luanti team. Please bring
 problems with these builds here, not to them.
 
-**Nothing has been released yet.**
+**[Download the newest release](https://github.com/johnnyjoy/luanvil/releases/latest)**: its page says which file is for whom.
+On Debian and Ubuntu, [add the package server](https://johnnyjoy.github.io/luanvil/) once, and Luanti comes and is kept up to
+date with everything else.
 
 ## What differs from Luanti's own downloads
 

@@ -44,7 +44,7 @@ Each step ends with a check. A step is done when its check passed and its facts 
    - The official 5.18.1 Windows zip fails that same test under Wine.
    - On Ubuntu 24.04 a devtest game opened its window and drew the world, in software, with sound off.
 2. **Done: this hand-over,** checked twice: once against the sources and the builds, once by a reader
-   who had only these files. Nothing is released, and the launcher still gets the
+   who had only these files. The launcher still gets the
    official builds.
 
    **The draft release's Windows zip, played on a real Windows 10** with an NVIDIA card (OpenGL 4.6), on 2026-12-28, driven from
@@ -54,9 +54,11 @@ Each step ends with a check. A step is done when its check passed and its facts 
 
 ## Next
 
-**First of all:** the owner publishes the draft release; it was played on Windows, and on Linux it drew its menu
-and a world on a hidden display, in software, on 2026-12-28. Then start
-`packages.yml` by hand, once: the commit this release was built from doesn't have it yet.
+**5.18.1 was released on 2026-12-29,** and the package server for Debian and Ubuntu is live: all four install from it. It was
+played on Windows first, and on Linux it drew its menu and a world on a hidden display, in software. From now on a new Luanti is
+built and released by itself (`github.md`); that whole way hasn't been gone yet, as there was no new one.
+
+**First of all:** Fedora, openSUSE and Arch on the package server, then a Homebrew tap (`decisions.md`).
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -76,9 +78,9 @@ and a world on a hidden display, in software, on 2026-12-28. Then start
    packages carry the licences of what is inside (`recipe.md`, "Licences"). A library without its licence stops the
    build.
 5. **Put it on GitHub.** First the owner answers the questions in `decisions.md`. Then the workflow of
-   `github.md`, for Linux x64 and Windows x64. Done: the draft of 5.18.1 is
-   there, made on 2026-12-28.
-   *Done when* a push builds and checks both without help, and a draft release has both.
+   `github.md`, for Linux x64 and Windows x64. Done: 5.18.1 was
+   released on 2026-12-29.
+   *Done when* a push builds and checks both without help, and a release has both.
 6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `build/deb` and `check/package` take the
    processor of the computer they run on. `x64` is written out in `build/linux`, `check/linux` and the triplet's
    name, and the official `archlinux` image has no ARM version, so the ARM list goes without it.
