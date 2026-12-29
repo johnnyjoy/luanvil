@@ -15,6 +15,7 @@ tried" means just that. All versions are in `trial/versions.sh`.
 | `arch.sh` | `dist/luanti….pkg.tar.zst`: `luanti`, `luanti-server` and `luanti-common` for Arch |
 | `mac.sh`, `check-mac.sh` | on a Mac: `dist/luanti_<release>_macos_arm64.zip` or `_x86_64.zip`; and tries it |
 | `check-package.sh <system>` | nothing: installs the packages over that system's own Luanti and runs client and server, with a PostgreSQL |
+| `licences.sh` | the licences for the zips, the Mac app and the packages ("Licences" below); the builds call it |
 | `try.sh` | nothing: the tests that `check-linux.sh` and `check-package.sh` share |
 
 `<release>` is Luanti's version, and a fourth number when `LUANVIL_REVISION` is set. Only the zip's name has
@@ -197,6 +198,20 @@ What holds either way:
   program afterwards (`strip`) breaks it: sign again with `codesign -s -`.
 - A program downloaded by a browser and not signed by a known developer is stopped by macOS. One fetched
   by the launcher isn't marked as downloaded, so it should start. Try this on a real Mac.
+
+## Licences
+
+`licences.sh` fills the folder for all: Luanti's own licence, the LGPL's text, those of the parts in Luanti's `lib/`
+that its `LICENSE.txt` leaves out, and `sources.txt`, which says where the source and this recipe are.
+
+- **Linux and Mac:** vcpkg keeps a licence for each library it builds; those that can be linked are copied.
+- **Windows:** the ready-made libraries come without (only SDL's has one). `licences-windows/` holds them, taken on
+  2026-12-28 from each library's own source at that version. LuaJIT's comes from its `v2.1` branch, because its
+  version is only a date, and `mini-gmp.txt` is what vcpkg keeps for GMP. Each file is named as the library's zip, so a new
+  version finds no file and stops the build: fetch the new text then.
+- **Packages:** only the part for all, where each system keeps licences; the libraries are the distribution's own.
+- Believed, not checked by a lawyer: naming the exact version and public source of each LGPL library (OpenAL Soft, GMP,
+  gettext's libintl, libiconv) is enough for the LGPL.
 
 ## A new Luanti version
 

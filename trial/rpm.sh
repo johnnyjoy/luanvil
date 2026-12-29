@@ -22,6 +22,7 @@ rpm_options=(--define "_topdir /build" --define "luanti_release $RELEASE")
 install() { if command -v zypper; then ZYPP_SINGLE_RPMTRANS=1 zypper -q -n install --no-recommends "$@"; else dnf -q -y install --setopt=install_weak_deps=False "$@"; fi; }
 { install rpm-build tar gzip && install $(rpmspec "${rpm_options[@]}" -q --buildrequires trial/rpm/luanti.spec); } > "$work/packages.log" 2>&1 || { tail "$work/packages.log"; exit 1; }
 tar -C "$SOURCE" --exclude=./.git --exclude=./bin -c . | tar -C /build/SOURCES/luanti -x
+bash trial/licences.sh /build/SOURCES/luanti/licences
 rpmbuild "${rpm_options[@]}" -bb trial/rpm/luanti.spec > "$work/build.log" 2>&1 || { tail -40 "$work/build.log"; exit 1; }
 
 # Luanti leaves out what it doesn't find without an error; what a package needs tells what is in.

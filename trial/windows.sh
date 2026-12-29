@@ -20,7 +20,7 @@ trap 'chown -R "$OWNER" "$work" "$source" /repo/dist' EXIT
 mkdir -p "$work"
 export DEBIAN_FRONTEND=noninteractive
 apt-get -qq update
-apt-get -qq install -y --no-install-recommends bison flex perl make gcc libc6-dev gettext cmake unzip wget ca-certificates bzip2 xz-utils > /dev/null
+apt-get -qq install -y --no-install-recommends bison flex perl make gcc libc6-dev gettext cmake zip unzip wget ca-certificates bzip2 xz-utils > /dev/null
 
 # Luanti's own compiler for Windows, checked against its own list.
 if [ ! -d "$toolchain" ]; then
@@ -55,5 +55,21 @@ EXISTING_MINETEST_DIR=$source bash "$source/util/buildbot/buildwin64.sh" "$work/
 	"-DEXTRA_DLL=$runtime/libc++.dll;$runtime/libunwind.dll;$runtime/libwinpthread-1.dll;$libpq/bin/libpq.dll" > "$work/build.log" 2>&1 || { tail -40 "$work/build.log"; exit 1; }
 grep -q 'PostgreSQL backend enabled' "$work/build.log" || { echo "Built without PostgreSQL: see $work/build.log"; exit 1; }
 if unzip -l "$work/build/build/luanti-$LUANTI_VERSION-win64.zip" | grep -i leveldb; then echo "LevelDB is in the zip"; exit 1; fi
-cp "$work/build/build/luanti-$LUANTI_VERSION-win64.zip" "/repo/dist/luanti-$RELEASE-win64.zip"
+
+# Luanti's ready-made libraries come without their licences: licences-windows/ has them, named as the libraries'
+# own zips, version and all. After a new version its licence is missing here, and the build stops.
+name=luanti-$LUANTI_VERSION-win64
+licences=$work/$name/licences
+rm -rf "$work/$name" && bash /repo/trial/licences.sh "$licences"
+for library in "$work"/build/libs/*-win64.zip; do
+	library=$(basename "$library" -win64.zip)
+	[[ $library == libleveldb-* ]] || cp "/repo/trial/licences-windows/$library.txt" "$licences/" # fetched, not used
+done
+cp /repo/trial/licences-windows/mini-gmp.txt "$licences/"
+sed -n '/^\/\/ Beginning of content of file: LICENSE/,/^\/\/ End of content of file: LICENSE/p' "$source/lib/jsoncpp/jsoncpp.cpp" > "$licences/jsoncpp.txt"
+cp "$libpq/COPYRIGHT" "$licences/libpq-$POSTGRESQL_VERSION.txt"
+cp "$toolchain/LICENSE.TXT" "$licences/libc++-libunwind.txt"
+cp "$toolchain"/x86_64-w64-mingw32/share/mingw32/COPYING.{MinGW-w64-runtime,winpthreads}.txt "$licences/"
+rm -f "/repo/dist/luanti-$RELEASE-win64.zip" && cp "$work/build/build/$name.zip" "/repo/dist/luanti-$RELEASE-win64.zip"
+cd "$work" && zip -q -r "/repo/dist/luanti-$RELEASE-win64.zip" "$name"
 echo "made dist/luanti-$RELEASE-win64.zip"

@@ -52,7 +52,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** the libraries' licence texts in the zips and the app (step 4); nothing is released without them.
+**First of all:** the scripts' lasting place and licence (step 4), then the draft release (step 5).
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -69,16 +69,12 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
    *Done when* all of that works on both systems, and the owner has heard the sound and seen it run on a
    real graphics card.
 4. **Move the scripts out of `trial/`** into their lasting place (`build/`, `check/`), with processor and
-   system as arguments where two builds share one. Add a `licences/` folder to each zip:
-   - Luanti's own `LICENSE.txt` and `doc/lgpl-2.1.txt`, and where its source is;
-   - Linux: vcpkg leaves each library's in `share/<library>/copyright`;
-   - Windows: Luanti's ready-made libraries mostly come without theirs, so fetch those from each library's
-     source, in the version used. libpq's is kept in `work/windows-…/libpq-…/COPYRIGHT`; the compiler's
-     runtime is under llvm-mingw's `LICENSE.TXT`.
+   system as arguments where two builds share one.
+   **Done already, on 2026-12-28:** each zip has a `licences/` folder, and the Mac app has it in its `Resources`. How it
+   is filled is in `recipe.md`, "Licences". A library without its licence stops the build.
 
    The owner decides the licence of our own scripts before this step (`decisions.md`).
-   *Done when* both zips are made and checked from the new place, and a check finds a licence file for
-   every library inside.
+   *Done when* both zips are made and checked from the new place.
 5. **Put it on GitHub.** First the owner answers the questions in `decisions.md`. Then the workflow of
    `github.md`, for Linux x64 and Windows x64. Done but for the draft
    release: `check-windows.sh` runs on real Windows too.
@@ -116,4 +112,3 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
   frames there (libdecor) isn't in, as AlmaLinux 8 doesn't have it.
 - NVIDIA's own graphics driver hasn't been tried with the Linux build.
 - Whether two builds from the same recipe are the same byte for byte hasn't been looked at.
-- Neither zip has its libraries' licences yet (step 4). **Don't publish one before it does.**

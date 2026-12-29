@@ -14,7 +14,7 @@ Version:        %{luanti_release}
 # Below the distribution's own, which wins when it has the same Luanti.
 Release:        0.luanvil1%{?dist}%{?suse_version:.suse}
 Summary:        Voxel game client, with SQLite and PostgreSQL (unofficial build)
-License:        LGPL-2.1-or-later AND CC-BY-SA-3.0 AND Apache-2.0 AND MIT
+License:        LGPL-2.1-or-later AND CC-BY-SA-3.0 AND Apache-2.0 AND MIT AND OpenSSL
 URL:            https://github.com/johnnyjoy/luanvil
 Requires:       luanti-data = %{version}-%{release}
 BuildRequires:  cmake gcc-c++ libcurl-devel sdl2-compat-devel libzip-devel libzstd-devel openal-soft-devel
@@ -78,7 +78,7 @@ cp -a %{_sourcedir}/luanti/. .
 strip %{buildroot}%{_bindir}/luanti %{buildroot}%{_bindir}/luantiserver
 
 %files
-%license LICENSE.txt
+%license licences/*
 %{_bindir}/luanti
 %{_bindir}/minetest
 %{_datadir}/applications/org.luanti.luanti.desktop
@@ -87,13 +87,13 @@ strip %{buildroot}%{_bindir}/luanti %{buildroot}%{_bindir}/luantiserver
 %{_mandir}/man6/luanti.6*
 
 %files -n %{server}
-%license LICENSE.txt
+%license licences/*
 %{_bindir}/luantiserver
 %{_bindir}/minetestserver
 %{_mandir}/man6/luantiserver.6*
 
 %files data
-%license LICENSE.txt
+%license licences/*
 %{_datadir}/luanti
 %{_datadir}/locale/*/LC_MESSAGES/luanti.mo
 %{_datadir}/doc/luanti-data

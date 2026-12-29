@@ -46,6 +46,7 @@ cmake --install "$work/build" > "$work/install.log" 2>&1 || { tail -30 "$work/in
 
 app=$work/app/luanti.app
 rm -f "$app/Contents/MacOS/minetest" # a link to the old name: the launcher takes no links
+bash "$trial/licences.sh" "$app/Contents/Resources/licences" "$work/build/vcpkg_installed" "$triplet"
 # Everything it needs must be the Mac's own: nothing of this computer's Homebrew.
 if otool -L "$app/Contents/MacOS/luanti" | tail -n +2 | grep -vE '^\s+(/usr/lib/|/System/Library/)'; then echo "It needs the libraries above"; exit 1; fi
 # Installing changes the program after the linker signed it. "-" is no one's name: enough to run.

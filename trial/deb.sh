@@ -21,8 +21,9 @@ trap 'chown -R "$OWNER" "$work" /repo/dist' EXIT
 mkdir -p "$work" /build/luanti
 tar -C "$SOURCE" --exclude=./.git --exclude=./bin -c . | tar -C /build/luanti -x
 cp -r trial/debian /build/luanti/
+bash trial/licences.sh /build/licences
 cd /build/luanti
-cat LICENSE.txt >> debian/copyright
+cat /build/licences/{luanti,lstrpack,tiniergltf,sha256}.txt >> debian/copyright
 printf 'luanti (%s) unstable; urgency=medium\n\n  * Luanti %s with SQLite and PostgreSQL.\n\n -- JJB <james@catch22.com>  %s\n' \
 	"$version" "$LUANTI_VERSION" "$(date -R)" > debian/changelog
 

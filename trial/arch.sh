@@ -17,6 +17,7 @@ trap 'chown -R "$OWNER" "$work" /repo/dist' EXIT
 mkdir -p "$work" /build/luanti
 tar -C "$SOURCE" --exclude=./.git --exclude=./bin -c . | tar -C /build/luanti -x
 cp trial/arch/PKGBUILD /build/
+bash trial/licences.sh /build/licences
 useradd builder && chown -R builder /build # makepkg refuses to run as root
 cd /build
 export LUANTI_RELEASE=$RELEASE

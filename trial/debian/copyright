@@ -4,5 +4,6 @@ Built, unchanged, by: https://github.com/johnnyjoy/luanvil
 The engine is Copyright (C) 2010-2026 Perttu Ahola <celeron55@gmail.com> and contributors, under the
 GNU Lesser General Public License, version 2.1 or later: /usr/share/common-licenses/LGPL-2.1
 
-Its textures, fonts and other parts have licences of their own. Luanti's LICENSE.txt follows.
+Its textures, fonts and other parts have licences of their own. Luanti's LICENSE.txt follows, and after it
+those of three parts it leaves out: lstrpack, tiniergltf and sha256.
 

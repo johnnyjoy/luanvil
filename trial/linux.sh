@@ -65,5 +65,6 @@ cmake --build "$work/build" -j"$(nproc)" > "$work/build.log" 2>&1 || { tail -40 
 rm -rf "$work/$name"
 cmake --install "$work/build" --strip > "$work/install.log"
 rm -f "$work/$name"/bin/minetest{,server} # links to the old names: the launcher takes no links
+bash "$trial/licences.sh" "$work/$name/licences" "$work/build/vcpkg_installed" $triplet
 cd "$work" && rm -f "/repo/dist/luanti-$RELEASE-linux-$PROCESSOR.zip" && zip -q -r "/repo/dist/luanti-$RELEASE-linux-$PROCESSOR.zip" "$name"
 echo "made dist/luanti-$RELEASE-linux-$PROCESSOR.zip"

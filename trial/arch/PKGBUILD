@@ -7,7 +7,7 @@ pkgver=$LUANTI_RELEASE
 pkgrel=0.1 # below Arch's own, which wins when it has the same Luanti
 arch=(x86_64)
 url=https://github.com/johnnyjoy/luanvil
-license=(LGPL-2.1-or-later CC-BY-SA-3.0 Apache-2.0 MIT)
+license=(LGPL-2.1-or-later CC-BY-SA-3.0 Apache-2.0 MIT OpenSSL)
 makedepends=(cmake curl freetype2 gettext gmp jsoncpp libglvnd libjpeg-turbo libpng libvorbis libzip luajit
 	openal openssl postgresql-libs sdl2-compat sqlite zlib zstd)
 options=(!debug)
@@ -24,7 +24,7 @@ build() {
 take() {
 	local path
 	for path; do mkdir -p "$pkgdir/${path%/*}"; mv "$srcdir/all/$path" "$pkgdir/$path"; done
-	install -Dm644 "$startdir/luanti/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
+	install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$startdir"/licences/*
 }
 
 package_luanti() {
