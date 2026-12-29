@@ -78,6 +78,14 @@ Traps, each met once:
 
 **The installer measured,** on a real Windows 10, silently: it installs without administrator's rights, refuses to touch
 anything while the game runs, upgrades, and uninstalls leaving nothing but the worlds. Its windows haven't been looked at yet.
+Through `winget`, on Windows Server 2025, 5.18.0 to 5.18.1 (the same recipe under two numbers): installed, upgraded and uninstalled; the Start menu
+entry stayed through the upgrade, and the world through everything.
+
+- **It isn't signed, and SmartScreen asks** when it comes from the internet; `winget` installing from local files hangs on that
+  question where nobody can answer. `winget`'s source marks files from Microsoft's own list as trusted, so there it shouldn't ask:
+  believed, until we are on the list. The trial had its address marked as trusted.
+- **It is 64-bit** (`Target amd64-unicode`), as a 32-bit one doesn't run in the 64-bit Wine of GitHub's Ubuntu. Ubuntu's NSIS can make
+  it; the one from Chocolatey, for Windows, wasn't tried.
 
 **Its libpq has no encryption.** Good for a database on the same computer or a trusted network. A server
 that demands SSL refuses it. Adding OpenSSL means building that for Windows too, or taking the MSVC way:
