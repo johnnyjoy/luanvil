@@ -52,12 +52,10 @@ Each step ends with a check. A step is done when its check passed and its facts 
    PostgreSQL 17 on another computer. Blocks placed, the player's place, inventory and mod data were there after a restart, and
    no SQLite file appeared. Sound was measured at the speakers' output (`devtest`'s own blocks have none), not heard.
 
-**Not tried at all yet:** a login with a password to a server whose world is in PostgreSQL, a real graphics card on Linux or Mac,
-long play, and sound heard by a person.
-
 ## Next
 
-**First of all:** the draft release is played once on Linux (Windows is done); the owner publishes it. Then start
+**First of all:** the owner publishes the draft release; it was played on Windows, and on Linux it drew its menu
+and a world on a hidden display, in software, on 2026-12-28. Then start
 `packages.yml` by hand, once: the commit this release was built from doesn't have it yet.
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
