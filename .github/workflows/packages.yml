@@ -84,3 +84,15 @@ jobs:
           brew uninstall --cask luanvil
         env:
           GH_TOKEN: ${{ github.token }}
+
+  failed:
+    if: failure()
+    needs: [publish, check, cask, check-cask]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - run: gh issue create -R "$GITHUB_REPOSITORY" --title "The package server or Homebrew's entry failed" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
