@@ -51,6 +51,12 @@ When anything fails there is an issue with the reason, and players keep what the
 tried: delete it to try again. The owner agreed on 2026-12-28 that after a first release published by hand, green builds
 publish themselves: take `--draft` out of `build.yml` then.
 
+**The package server,** `packages.yml`, when a release is published: `build/repository` makes a signed apt repository for each
+Debian and Ubuntu, Pages serves it, and `check/repository` installs from the real address. Checked here from a folder on
+2026-12-28: all four install, and a changed list and a changed package are both refused. Not run on GitHub yet, as nothing is
+published. A release published by a workflow doesn't start another workflow: once `--draft` goes, `build.yml` has to
+start `packages.yml` itself.
+
 ## Rules for it
 
 - Name every action used by its full commit, not by a tag that can be moved. Newest on 2026-12-27:
@@ -60,7 +66,7 @@ publish themselves: take `--draft` out of `build.yml` then.
 - GitHub now recommends `actions/attest` to new users; it does the same. Look up its newest commit.
 - `attest-build-provenance` lets anyone verify that a zip came from this repository's own workflow. It
   needs `id-token: write` and `attestations: write` in the job that uses it.
-- No secrets are needed for Linux and Windows. Apple's signing would need some, later.
+- The builds need no secret; the package server needs `SIGNING_KEY`. Apple's signing would need some, later.
 - Don't build for pull requests from strangers with any right to write.
 - Luanti's own Windows libraries come from one person's server (`minetest.kitsunemimi.pw`, over plain
   http, checked by SHA-256). If it is down the Windows build stops: keep `work/windows-<version>/build/libs` in

@@ -80,10 +80,21 @@ player. A build that is never renewed becomes a danger. This needs, from the fir
 - a rebuild of the same Luanti with a fourth version number (`launcher-contract.md`, rule 3),
 - a launcher that updates the Luanti it installed. It doesn't yet.
 
+## How packages reach players
+
+Decided by the owner on 2026-12-28: a signed package server of our own, on GitHub Pages
+(<https://johnnyjoy.github.io/luanvil>), filled by GitHub when a release is published. Debian and Ubuntu first, whose
+own Luanti is old; then Fedora, openSUSE and Arch, a Homebrew tap, and last `winget`.
+
+- **The signing key** is for this alone: `Luanvil packages`, RSA 4096, no end date, fingerprint
+  `3F57 6A1E 5218 9BBD C519 A9FD EC4C 40C2 96AF FFC3`. The private half is GitHub's secret `SIGNING_KEY`, and the owner keeps a
+  copy. Never in this repository. Whoever has it can give software to everyone who added the server; if it is lost,
+  everyone has to add the server again.
+- **Only the newest release is there.** A version takes about 65 MB, and Pages allows 1 GB, with 100 GB a month to download.
+
 ## For the owner to decide
 
 | Question | Recommended | Needed before |
 |---|---|---|
 | Is the name "Luanti" fine in file names and descriptions? | Yes, always with "unofficial". Asking the Luanti team first is a courtesy that costs little | the first public release |
 | Does the Mac app need Apple's signature? | Not for downloads made by the launcher; yes for people who download it with a browser (Apple's yearly fee) | the first Mac release |
-| How do players get the Debian and Ubuntu packages? | A signed package server, so that `apt` and the launcher find them and updates come by themselves; until then a file to download | the first public release |

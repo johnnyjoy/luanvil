@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Install client and server from the package server on each Debian and Ubuntu, as a player would. Needs Docker.
+#
+#   check/repository https://johnnyjoy.github.io/luanvil   the real one
+#   check/repository <folder>                              one that build/repository made here
+set -uo pipefail
+cd "$(dirname "$0")/.." && . build/versions
+if [ -d "$1" ]; then mount=(-v "$(realpath "$1"):/site:ro") address=file:/site; else mount=() address=$1; fi
+failed=0 pids=()
+for system in $(printf '%s\n' "${!PACKAGE_IMAGES[@]}" | grep -E '^(debian|ubuntu)-'); do
+	docker run --rm --name "luanvil-check-repository-$system-$$" "${mount[@]}" "${PACKAGE_IMAGES[$system]}" bash -c '
+		export DEBIAN_FRONTEND=noninteractive
+		apt-get -qq update && apt-get -qq install -y --no-install-recommends ca-certificates wget || exit 1
+		if [ -d /site ]; then cp "/site/$1/luanvil.sources" /etc/apt/sources.list.d/; else wget -qO /etc/apt/sources.list.d/luanvil.sources "$2/$1/luanvil.sources"; fi || exit 1
+		sed -i "s|^URIs:.*|URIs: $2/$1|" /etc/apt/sources.list.d/luanvil.sources
+		apt-get update -o APT::Update::Error-Mode=any && apt-get -qq install -y --no-install-recommends luanti luanti-server || exit 1
+		dpkg-query -W -f "\${Package} \${Version}\n" luanti luanti-server luanti-data
+		for program in luanti luantiserver; do [[ "$(/usr/games/$program --version | head -1)" == "Luanti $3 ("* ]] || { /usr/games/$program --version; exit 1; }; done
+	' - "$system" "$address" "$LUANTI_VERSION" > "work/check-repository-$system.log" 2>&1 &
+	pids+=("$! $system")
+done
+for one in "${pids[@]}"; do
+	if wait "${one% *}"; then echo "ok ${one#* }: $(grep '^luanti ' "work/check-repository-${one#* }.log")"
+	else failed=1; echo "FAILED ${one#* }"; tail -8 "work/check-repository-${one#* }.log"; fi
+done
+exit $failed
