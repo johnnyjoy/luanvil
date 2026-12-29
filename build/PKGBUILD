@@ -1,4 +1,4 @@
-# Luanti with SQLite and PostgreSQL, divided as Arch's own packages are. trial/arch.sh runs this: it
+# Luanti with SQLite and PostgreSQL, divided as Arch's own packages are. build/arch runs this: it
 # puts Luanti's source, unchanged, in ./luanti and gives the version.
 # Maintainer: JJB <james@catch22.com>
 pkgbase=luanti

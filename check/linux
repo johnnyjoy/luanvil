@@ -3,10 +3,10 @@
 # and the mod storage in PostgreSQL too), and can it download over https? Exits with an error when
 # any of it fails. What each said is kept in work/check-linux/<number>.log.
 #
-#   trial/check-linux.sh          starts a PostgreSQL and a container for each distribution
-#   trial/check-linux.sh inside   what runs in each: /repo is this repository
+#   check/linux          starts a PostgreSQL and a container for each distribution
+#   check/linux inside   what runs in each: /repo is this repository
 set -uo pipefail
-cd "$(dirname "$0")/.." && . trial/versions.sh
+cd "$(dirname "$0")/.." && . build/versions
 # Not pinned, on purpose: these stand for what players have today.
 distributions=(debian:12 debian:13 ubuntu:22.04 ubuntu:26.04 fedora:latest opensuse/tumbleweed almalinux:9)
 [ "$PROCESSOR" = x64 ] && distributions+=(archlinux:latest) # Arch has no official ARM
@@ -25,11 +25,11 @@ if [ "${1:-}" = inside ]; then
 		*arch*) pacman -Sy --noconfirm libglvnd ca-certificates ;;
 	esac > packages.log 2>&1 || fail "its packages couldn't be installed" packages.log
 	failed=0
-	for program in luanti luantiserver; do bash /repo/trial/try.sh "/repo/work/check-linux/$name/bin/$program" || failed=1; done
+	for program in luanti luantiserver; do bash /repo/check/try "/repo/work/check-linux/$name/bin/$program" || failed=1; done
 	exit $failed
 fi
 
-bash trial/source.sh || exit 1 # its games/devtest is the world the https check runs
+bash build/source || exit 1 # its games/devtest is the world the https check runs
 rm -rf "$checked" && mkdir -p "$checked" && unzip -q "dist/luanti-$RELEASE-linux-$PROCESSOR.zip" -d "$checked" || exit 1
 [ -z "$(find "$checked" -type l)" ] || { echo "FAILED: the zip holds links"; exit 1; }
 sha256sum "dist/luanti-$RELEASE-linux-$PROCESSOR.zip"
@@ -47,7 +47,7 @@ for n in "${!distributions[@]}"; do
 	for program in luanti luantiserver; do docker exec "$run-pg$n" createdb -U minetest $program || exit 1; done
 	timeout 900 docker run --init --name "$run-$n" --network "$run" -v "$PWD:/repo:ro" \
 		-e POSTGRES="host=$run-pg$n user=minetest password=minetest" \
-		"${distributions[n]}" bash /repo/trial/check-linux.sh inside > "$checked/$n.log" 2>&1 &
+		"${distributions[n]}" bash /repo/check/linux inside > "$checked/$n.log" 2>&1 &
 	pids+=($!)
 done
 failed=0

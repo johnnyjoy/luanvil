@@ -36,19 +36,20 @@ choice there.
 
 You need Docker, git, zip and unzip, on Linux; for the Mac app, a Mac.
 
-    trial/linux.sh          # dist/luanti-5.18.1-linux-x64.zip
-    trial/windows.sh        # dist/luanti-5.18.1-win64.zip
-    trial/deb.sh ubuntu-24.04        # dist/luanti_….deb, luanti-server_….deb, luanti-data_….deb
-    trial/check-linux.sh    # runs the Linux zip on eight distributions
-    trial/check-windows.sh  # runs the Windows zip under Wine (which you need too)
-    trial/rpm.sh fedora-45   # dist/luanti-….rpm and the others; or opensuse-tumbleweed
-    trial/arch.sh           # dist/luanti-….pkg.tar.zst, and the same for -server and -common
-    trial/check-package.sh ubuntu-24.04  # installs the packages on that system and runs them
-    trial/mac.sh            # on a Mac: dist/luanti_5.18.1_macos_arm64.zip or _x86_64.zip
-    trial/check-mac.sh      # on a Mac: runs it
+    build/linux                  # dist/luanti-5.18.1-linux-x64.zip
+    build/windows                # dist/luanti-5.18.1-win64.zip
+    build/deb ubuntu-24.04       # dist/luanti_….deb, luanti-server_….deb, luanti-data_….deb
+    check/linux                  # runs the Linux zip on eight distributions
+    check/windows                # runs the Windows zip under Wine (which you need too)
+    build/rpm fedora-45          # dist/luanti-….rpm and the others; or opensuse-tumbleweed
+    build/arch                   # dist/luanti-….pkg.tar.zst, and the same for -server and -common
+    check/package ubuntu-24.04   # installs the packages on that system and runs them
+    build/mac                    # on a Mac: dist/luanti_5.18.1_macos_arm64.zip or _x86_64.zip
+    check/mac                    # on a Mac: runs it
 
 `docs/recipe.md` explains each step.
 
 ## Licence
 
 Luanti is LGPL-2.1-or-later; its textures, its fonts and the libraries built in have licences of their own.
+The scripts here are under the MIT licence (`LICENSE`).

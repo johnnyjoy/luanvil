@@ -2,22 +2,22 @@
 # Build Luanti as Arch packages with SQLite and PostgreSQL, with Arch's own libraries: luanti,
 # luanti-server and luanti-common, in dist/.
 #
-#   trial/arch.sh          starts the container (needs Docker)
-#   trial/arch.sh inside   what runs in it: /repo is this repository
+#   build/arch          starts the container (needs Docker)
+#   build/arch inside   what runs in it: /repo is this repository
 set -euo pipefail
-cd "$(dirname "$0")/.." && . trial/versions.sh
+cd "$(dirname "$0")/.." && . build/versions
 
 if [ "${1:-}" != inside ]; then
-	bash trial/source.sh
-	exec docker run --init --name "luanvil-arch-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "${PACKAGE_IMAGES[arch]}" bash /repo/trial/arch.sh inside
+	bash build/source
+	exec docker run --init --name "luanvil-arch-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "${PACKAGE_IMAGES[arch]}" bash /repo/build/arch inside
 fi
 
 work=$PWD/work/arch
 trap 'chown -R "$OWNER" "$work" /repo/dist' EXIT
 mkdir -p "$work" /build/luanti
 tar -C "$SOURCE" --exclude=./.git --exclude=./bin -c . | tar -C /build/luanti -x
-cp trial/arch/PKGBUILD /build/
-bash trial/licences.sh /build/licences
+cp build/PKGBUILD /build/
+bash build/licences /build/licences
 useradd builder && chown -R builder /build # makepkg refuses to run as root
 cd /build
 export LUANTI_RELEASE=$RELEASE

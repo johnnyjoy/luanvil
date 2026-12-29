@@ -3,16 +3,16 @@
 # with that release's own libraries: luanti (the client), luanti-server and luanti-data, in dist/. They
 # are for the processor of the computer that builds them.
 #
-#   trial/deb.sh ubuntu-24.04          starts the container; the releases are in versions.sh
-#   trial/deb.sh ubuntu-24.04 inside   what runs in it: /repo is this repository
+#   build/deb ubuntu-24.04          starts the container; the releases are in build/versions
+#   build/deb ubuntu-24.04 inside   what runs in it: /repo is this repository
 set -euo pipefail
-cd "$(dirname "$0")/.." && . trial/versions.sh
+cd "$(dirname "$0")/.." && . build/versions
 release=${1:-}
 [[ $release == @(debian|ubuntu)-* && -n ${PACKAGE_IMAGES[$release]:-} ]] || { echo "Which release? debian-… or ubuntu-… of: ${!PACKAGE_IMAGES[*]}"; exit 1; }
 
 if [ "${2:-}" != inside ]; then
-	bash trial/source.sh
-	exec docker run --init --name "luanvil-deb-$release-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "${PACKAGE_IMAGES[$release]}" bash /repo/trial/deb.sh "$release" inside
+	bash build/source
+	exec docker run --init --name "luanvil-deb-$release-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "${PACKAGE_IMAGES[$release]}" bash /repo/build/deb "$release" inside
 fi
 
 work=$PWD/work/$release
@@ -20,8 +20,8 @@ version=$RELEASE-$DEB_REVISION~${release/-/}
 trap 'chown -R "$OWNER" "$work" /repo/dist' EXIT
 mkdir -p "$work" /build/luanti
 tar -C "$SOURCE" --exclude=./.git --exclude=./bin -c . | tar -C /build/luanti -x
-cp -r trial/debian /build/luanti/
-bash trial/licences.sh /build/licences
+cp -r build/debian /build/luanti/
+bash build/licences /build/licences
 cd /build/luanti
 cat /build/licences/{luanti,lstrpack,tiniergltf,sha256}.txt >> debian/copyright
 printf 'luanti (%s) unstable; urgency=medium\n\n  * Luanti %s with SQLite and PostgreSQL.\n\n -- JJB <james@catch22.com>  %s\n' \

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Bring the recipe to a Luanti version, its newest release if none is named: the version and commit, the library
+# recipes, and the licences of the libraries Luanti gives for Windows. Changes nothing when it is there already.
+# GitHub runs it every day.
+#
+#   build/update [<version>]
+set -euo pipefail
+cd "$(dirname "$0")/.." && . build/versions
+fetch() { curl -sSfL --retry 3 --max-time 60 "$@"; }
+luanti() { fetch "https://raw.githubusercontent.com/luanti-org/luanti/$1/$2"; }
+
+new=${1:-$(fetch https://api.github.com/repos/luanti-org/luanti/releases/latest | jq -r .tag_name)}
+[[ $new =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Not a version: $new"; exit 1; }
+[ "$new" != "$LUANTI_VERSION" ] || { echo "Luanti $new is what we have"; exit 0; }
+# A tag with a message has a commit behind it, listed last with ^{}.
+commit=$(git ls-remote https://github.com/luanti-org/luanti.git "refs/tags/$new" "refs/tags/$new^{}" | tail -1 | cut -f1)
+[ -n "$commit" ] || { echo "Luanti has no tag $new"; exit 1; }
+
+# Ours is Luanti's list and libpq: a person has to look when Luanti's changes.
+libraries() { jq -S '.dependencies' <<< "$1"; }
+before=$(luanti "$LUANTI_COMMIT" vcpkg.json) after=$(luanti "$commit" vcpkg.json)
+if [ "$(libraries "$before")" != "$(libraries "$after")" ]; then
+	echo "Luanti's list of libraries changed. Bring build/manifest/vcpkg.json up to date by hand:"
+	diff <(libraries "$before") <(libraries "$after") || exit 1
+fi
+baseline=$(jq -r '."builtin-baseline"' <<< "$after")
+[[ $baseline =~ ^[0-9a-f]{40}$ ]] || { echo "Luanti's vcpkg.json names no commit"; exit 1; }
+
+licence() { # <library> <version>: its text, from its own source
+	local v=$2 texts=() text
+	case $1 in
+		curl) texts=("curl/curl/curl-${v//./_}/COPYING") ;;
+		freetype) texts=("freetype/freetype/VER-${v//./-}/"{LICENSE.TXT,docs/FTL.TXT}) ;;
+		gettext) cat build/licences-windows/gettext-*.txt; return ;; # the LGPL, whatever the version
+		libjpeg) texts=("libjpeg-turbo/libjpeg-turbo/$v/"{LICENSE.md,README.ijg}) ;;
+		libogg) texts=("xiph/ogg/v$v/COPYING") ;;
+		libpng) texts=("pnggroup/libpng/v$v/LICENSE") ;;
+		libvorbis) texts=("xiph/vorbis/v$v/COPYING") ;;
+		libzip) texts=("nih-at/libzip/v$v/LICENSE") ;;
+		luajit) texts=("LuaJIT/LuaJIT/v2.1/COPYRIGHT") ;; # its version is only a date
+		openal-soft) texts=("kcat/openal-soft/$v/"{COPYING,LICENSE-pffft,BSD-3Clause}) ;;
+		sdl2) texts=("libsdl-org/SDL/release-$v/LICENSE.txt") ;;
+		sqlite3) texts=("sqlite/sqlite/version-$v/LICENSE.md") ;;
+		zlib) texts=("madler/zlib/v$v/LICENSE") ;;
+		zstd) texts=("facebook/zstd/v$v/LICENSE") ;;
+		*) echo "Whose licence? build/update doesn't know $1" >&2; return 1 ;;
+	esac
+	for text in "${texts[@]}"; do
+		[ "$text" = "${texts[0]}" ] || printf '\n\n'
+		fetch "https://raw.githubusercontent.com/$text" | tr -d '\r' || return 1
+	done
+}
+for library in $(luanti "$commit" util/buildbot/sha256sums.txt | sed -n 's/^.*  \(.*\)-win64\.zip$/\1/p' | grep -v '^libleveldb-'); do
+	file=build/licences-windows/$library.txt
+	[ ! -e "$file" ] || continue
+	licence "${library%-*}" "${library##*-}" > "$file.coming"
+	rm -f build/licences-windows/"${library%-*}"-[0-9]*.txt
+	mv "$file.coming" "$file"
+done
+
+sed -i -e "s/^LUANTI_VERSION=.*/LUANTI_VERSION=$new/" -e "s/^LUANTI_COMMIT=.*/LUANTI_COMMIT=$commit/" \
+	-e 's/^LUANVIL_REVISION=.*/LUANVIL_REVISION=/' -e "s/^VCPKG_COMMIT=.*/VCPKG_COMMIT=$baseline/" build/versions
+sed -i "s/\"builtin-baseline\": \"[^\"]*\"/\"builtin-baseline\": \"$baseline\"/" build/manifest/vcpkg.json
+echo "The recipe is for Luanti $new now"

@@ -84,7 +84,6 @@ player. A build that is never renewed becomes a danger. This needs, from the fir
 
 | Question | Recommended | Needed before |
 |---|---|---|
-| Which licence do our own scripts have? | LGPL-2.1-or-later, as Luanti | step 4 of the plan |
 | Is the name "Luanti" fine in file names and descriptions? | Yes, always with "unofficial". Asking the Luanti team first is a courtesy that costs little | the first public release |
 | Does the Mac app need Apple's signature? | Not for downloads made by the launcher; yes for people who download it with a browser (Apple's yearly fee) | the first Mac release |
 | How do players get the Debian and Ubuntu packages? | A signed package server, so that `apt` and the launcher find them and updates come by themselves; until then a file to download | the first public release |

@@ -2,14 +2,14 @@
 # Build Luanti for Windows x64 with SQLite and PostgreSQL, from Linux: Luanti's own way of making
 # its official zip, with libpq added. The result is dist/luanti-<version>-win64.zip.
 #
-#   trial/windows.sh          starts the container (needs Docker)
-#   trial/windows.sh inside   what runs in it: /repo is this repository
+#   build/windows          starts the container (needs Docker)
+#   build/windows inside   what runs in it: /repo is this repository
 set -euo pipefail
-cd "$(dirname "$0")/.." && . trial/versions.sh
+cd "$(dirname "$0")/.." && . build/versions
 
 if [ "${1:-}" != inside ]; then
-	bash trial/source.sh
-	exec docker run --init --name "luanvil-windows-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "$WINDOWS_IMAGE" bash /repo/trial/windows.sh inside
+	bash build/source
+	exec docker run --init --name "luanvil-windows-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "$WINDOWS_IMAGE" bash /repo/build/windows inside
 fi
 
 work=$PWD/work/windows-$LUANTI_VERSION
@@ -60,12 +60,12 @@ if unzip -l "$work/build/build/luanti-$LUANTI_VERSION-win64.zip" | grep -i level
 # own zips, version and all. After a new version its licence is missing here, and the build stops.
 name=luanti-$LUANTI_VERSION-win64
 licences=$work/$name/licences
-rm -rf "$work/$name" && bash /repo/trial/licences.sh "$licences"
+rm -rf "$work/$name" && bash /repo/build/licences "$licences"
 for library in "$work"/build/libs/*-win64.zip; do
 	library=$(basename "$library" -win64.zip)
-	[[ $library == libleveldb-* ]] || cp "/repo/trial/licences-windows/$library.txt" "$licences/" # fetched, not used
+	[[ $library == libleveldb-* ]] || cp "/repo/build/licences-windows/$library.txt" "$licences/" # fetched, not used
 done
-cp /repo/trial/licences-windows/mini-gmp.txt "$licences/"
+cp /repo/build/licences-windows/mini-gmp.txt "$licences/"
 sed -n '/^\/\/ Beginning of content of file: LICENSE/,/^\/\/ End of content of file: LICENSE/p' "$source/lib/jsoncpp/jsoncpp.cpp" > "$licences/jsoncpp.txt"
 cp "$libpq/COPYRIGHT" "$licences/libpq-$POSTGRESQL_VERSION.txt"
 cp "$toolchain/LICENSE.TXT" "$licences/libc++-libunwind.txt"

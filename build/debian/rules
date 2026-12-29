@@ -8,5 +8,5 @@ override_dh_auto_configure:
 		-DREQUIRE_LUAJIT=TRUE -DENABLE_LEVELDB=OFF -DENABLE_REDIS=OFF -DENABLE_SPATIAL=OFF \
 		-DENABLE_CURSES=OFF -DENABLE_UPDATE_CHECKER=FALSE
 
-# The tests need a PostgreSQL: trial/check-package.sh runs them on the installed package.
+# The tests need a PostgreSQL: check/package runs them on the installed package.
 override_dh_auto_test:

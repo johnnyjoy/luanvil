@@ -2,9 +2,9 @@
 # Put the licences of what a build holds into a folder: Luanti's, those of the parts in Luanti's source that
 # its LICENSE.txt leaves out, and with vcpkg those of its libraries. The builds call this:
 #
-#   trial/licences.sh <folder> [<vcpkg_installed> <triplet>]
+#   build/licences <folder> [<vcpkg_installed> <triplet>]
 set -euo pipefail
-. "$(dirname "$0")/versions.sh"
+. "$(dirname "$0")/versions"
 folder=$1
 source=$(cd "$(dirname "$0")/.." && pwd)/$SOURCE
 mkdir -p "$folder"

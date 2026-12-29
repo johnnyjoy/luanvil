@@ -1,0 +1,39 @@
+# Every day: has Luanti a new release? Then bring the recipe to it on a branch of its own, and start build.yml
+# there. When everything passes, that makes the release and brings main up to date.
+name: update
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      # GitHub stops a public repository's daily jobs after 60 days without a commit; this is meant to start the count again.
+      - run: gh workflow enable update.yml
+      - run: |
+          new=$(gh api repos/luanti-org/luanti/releases/latest --jq .tag_name)
+          if git ls-remote --exit-code origin "refs/heads/luanti-$new"; then echo "Tried already"; exit 0; fi
+          git switch -c "luanti-$new"
+          # The branch is there also when the update fails: tried once, told once.
+          build/update "$new" > update.log 2>&1 || failed=1
+          cat update.log
+          if [ -n "${failed:-}" ]; then
+            git push origin "luanti-$new"
+            gh issue create --title "Luanti $new needs a person" --body-file update.log
+            exit 1
+          fi
+          [ -n "$(git status --porcelain build)" ] || exit 0
+          git add build
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Luanti $new"
+          git push origin "luanti-$new"
+          gh workflow run build.yml --ref "luanti-$new" -f release=true

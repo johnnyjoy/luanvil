@@ -6,7 +6,8 @@ from GitHub's own documentation, read on 2026-12-27.
 
 **What it does today:** the Debian and Ubuntu packages on x64 and ARM64, Arch's on x64, the Mac app on both kinds, the portable Linux zip
 on both too, and the Windows zip on x64. Each job builds, checks and keeps its files for three days. The Windows zip is then
-tried on real Windows. **Not in it yet:** releases.
+tried on real Windows. Started by hand with "release",
+it also makes a draft release of it all. A daily job (`update.yml`) looks for a new Luanti. Neither has run yet.
 
 ## What GitHub gives
 
@@ -30,17 +31,25 @@ tried on real Windows. **Not in it yet:** releases.
 
 ## The workflow
 
-The whole design, for when releases come: started by a push, by hand, and by a version tag.
+Started by a push to `main`, by hand, and by the daily job.
 
 1. **build**: a matrix with one job for each system. It calls the same scripts a person runs, so there
    is one recipe. vcpkg's finished libraries (`work/vcpkg-cache`) are kept in GitHub's cache under a key
-   made from `versions.sh`, `manifest/`, `ports/` and `triplets/`.
-2. **check**: each zip on many systems at once. `check-linux.sh` does its eight distributions in one job.
-   Every check fetches Luanti's source too (`source.sh`), for `games/devtest`. `check-windows.sh` needs
+   made from `build/versions`, `manifest/`, `ports/` and `triplets/`.
+2. **check**: each zip on many systems at once. `check/linux` does its eight distributions in one job.
+   Every check fetches Luanti's source too (`build/source`), for `games/devtest`. `check/windows` needs
    Wine, which `ubuntu-24.04` doesn't have: install it. The Windows zip also runs on `windows-2025`, with
    the same script and the PostgreSQL that machine has. Each Mac zip runs on its own kind of Mac.
-3. **release**, only for a tag and only when every check passed: makes a **draft** release with the zips.
+3. **release**, only when asked for and only when every check passed: makes a **draft** release with every file, and
+   a table of links to them (`build/notes`), which stops when a file is missing. To make one: `gh workflow run build.yml -f release=true`.
+   Publishing it makes the tag.
    A person looks at it and publishes it. Until then the launcher can't see it.
+
+**A new Luanti,** `update.yml`, every day: `build/update` brings the recipe to Luanti's newest release on a branch
+`luanti-<version>`, and starts the build there with "release". When all passes, `main` gets the commit and there is a draft.
+When anything fails there is an issue with the reason, and players keep what they have. The branch says that a version was
+tried: delete it to try again. The owner agreed on 2026-12-28 that after a first release published by hand, green builds
+publish themselves: take `--draft` out of `build.yml` then.
 
 ## Rules for it
 

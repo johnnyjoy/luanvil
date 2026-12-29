@@ -4,7 +4,7 @@
 # PostgreSQL whose programs are in $PGBIN, as on GitHub's machines. No window is opened.
 # What it said is kept in work/check-windows/.
 set -uo pipefail
-cd "$(dirname "$0")/.." && . trial/versions.sh
+cd "$(dirname "$0")/.." && . build/versions
 unset DISPLAY WAYLAND_DISPLAY
 export WINEPREFIX=$PWD/work/wine WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 checked=$PWD/work/check-windows
@@ -12,7 +12,7 @@ if [ "$(uname -o)" = Msys ]; then
 	system="$(powershell -NoProfile -Command '(Get-CimInstance Win32_OperatingSystem).Caption' | tr -d '\r')"
 	postgres=$(cygpath -u "$PGBIN")
 	run=(env "PATH=$(cygpath -S)") # only Windows' own DLLs: one missing from the zip must show
-	flock() { :; } && export -f flock # source.sh's; Git's bash has none, and nothing else runs here
+	flock() { :; } && export -f flock # build/source's; Git's bash has none, and nothing else runs here
 	unzip() { "$(cygpath -S)/tar" -xf "$2" -C "$4"; } # Git's bash has none; Windows' tar opens zips
 else
 	system="Windows (Wine)"
@@ -20,7 +20,7 @@ else
 fi
 fail() { echo "FAILED $system: $1"; tail -5 "${2:-/dev/null}"; exit 1; }
 
-bash trial/source.sh || exit 1 # its games/devtest is the world the https check runs
+bash build/source || exit 1 # its games/devtest is the world the https check runs
 rm -rf "$checked" && mkdir -p "$checked" "$WINEPREFIX" && unzip -q "dist/luanti-$RELEASE-win64.zip" -d "$checked" || exit 1
 sha256sum "dist/luanti-$RELEASE-win64.zip"
 if [ -n "${postgres:-}" ]; then
@@ -46,7 +46,7 @@ grep -q -- '-------- PostgreSQL$' ../tests.log || fail "PostgreSQL wasn't tested
 # The official zip fails this one too (docs/luanti-facts.md).
 [ "$(grep '^\[FAIL\]' ../tests.log | sed 's/ - .*//')" = "[FAIL] testLuaDestructors" ] && grep -q 'Unit Test Results' ../tests.log || fail "unit tests" ../tests.log
 mkdir -p games && cp -r "$OLDPWD/$SOURCE/games/devtest" games/
-mkdir -p worlds/check/worldmods/netcheck && cp "$OLDPWD/trial/netcheck.lua" worlds/check/worldmods/netcheck/init.lua
+mkdir -p worlds/check/worldmods/netcheck && cp "$OLDPWD/check/netcheck.lua" worlds/check/worldmods/netcheck/init.lua
 echo 'name = netcheck' > worlds/check/worldmods/netcheck/mod.conf
 echo 'secure.http_mods = netcheck' > check.conf
 timeout 60 "${run[@]}" bin/luanti.exe --server --world worlds/check --gameid devtest --config check.conf --port 30987 2>&1 | tr -d '\r' > ../server.log

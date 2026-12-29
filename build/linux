@@ -3,20 +3,20 @@
 # ones, its libraries inside the program. The result is dist/luanti-<version>-linux-<processor>.zip,
 # for the processor of the computer that builds it: x64 or arm64.
 #
-#   trial/linux.sh          starts the container (needs Docker)
-#   trial/linux.sh inside   what runs in it: /repo is this repository
+#   build/linux          starts the container (needs Docker)
+#   build/linux inside   what runs in it: /repo is this repository
 set -euo pipefail
-cd "$(dirname "$0")/.." && . trial/versions.sh
+cd "$(dirname "$0")/.." && . build/versions
 
 if [ "${1:-}" != inside ]; then
-	bash trial/source.sh
-	exec docker run --init --name "luanvil-linux-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "$LINUX_IMAGE" bash /repo/trial/linux.sh inside
+	bash build/source
+	exec docker run --init --name "luanvil-linux-$$" -v "$PWD:/repo" -e OWNER="$(id -u):$(id -g)" "$LINUX_IMAGE" bash /repo/build/linux inside
 fi
 
 work=$PWD/work/linux-$LUANTI_VERSION
 cache=$PWD/work/vcpkg-cache
 name=luanti-$LUANTI_VERSION-linux-$PROCESSOR
-trial=$PWD/trial
+recipe=$PWD/build
 triplet=$PROCESSOR-linux-luanvil
 vcpkg=$PWD/work/vcpkg-${VCPKG_COMMIT:0:12}
 trap 'chown -R "$OWNER" "$work" "$cache" "$vcpkg" "/repo/$SOURCE" /repo/dist' EXIT
@@ -50,8 +50,8 @@ indirect=$(printf "$libraries/lib%s.a " curl ssl crypto fmt bz2 brotlidec brotli
 # POSITION_INDEPENDENT_CODE, -pie, relro, now: harder to attack, as distributions build their programs.
 # -pthread: with glibc older than 2.34, zstd isn't found without it.
 cmake --fresh -S "$SOURCE" -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
-	-DCMAKE_TOOLCHAIN_FILE="$vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_MANIFEST_DIR="$trial/manifest" \
-	-DVCPKG_OVERLAY_TRIPLETS="$trial/triplets" -DVCPKG_OVERLAY_PORTS="$trial/ports" -DVCPKG_TARGET_TRIPLET=$triplet -DVCPKG_HOST_TRIPLET=$triplet \
+	-DCMAKE_TOOLCHAIN_FILE="$vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_MANIFEST_DIR="$recipe/manifest" \
+	-DVCPKG_OVERLAY_TRIPLETS="$recipe/triplets" -DVCPKG_OVERLAY_PORTS="$recipe/ports" -DVCPKG_TARGET_TRIPLET=$triplet -DVCPKG_HOST_TRIPLET=$triplet \
 	-DBUILD_SERVER=TRUE -DRUN_IN_PLACE=FALSE -DCUSTOM_SHAREDIR=. -DCUSTOM_BINDIR=bin -DCUSTOM_LOCALEDIR=locale -DCUSTOM_DOCDIR=doc -DCUSTOM_EXAMPLE_CONF_DIR=. \
 	-DCUSTOM_MANDIR=unix/man -DCUSTOM_XDG_APPS_DIR=unix/applications -DCUSTOM_ICONDIR=unix/icons \
 	-DREQUIRE_LUAJIT=TRUE -DLUA_LIBRARY="$libraries/libluajit-5.1.a" \
@@ -65,6 +65,6 @@ cmake --build "$work/build" -j"$(nproc)" > "$work/build.log" 2>&1 || { tail -40 
 rm -rf "$work/$name"
 cmake --install "$work/build" --strip > "$work/install.log"
 rm -f "$work/$name"/bin/minetest{,server} # links to the old names: the launcher takes no links
-bash "$trial/licences.sh" "$work/$name/licences" "$work/build/vcpkg_installed" $triplet
+bash "$recipe/licences" "$work/$name/licences" "$work/build/vcpkg_installed" $triplet
 cd "$work" && rm -f "/repo/dist/luanti-$RELEASE-linux-$PROCESSOR.zip" && zip -q -r "/repo/dist/luanti-$RELEASE-linux-$PROCESSOR.zip" "$name"
 echo "made dist/luanti-$RELEASE-linux-$PROCESSOR.zip"

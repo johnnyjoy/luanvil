@@ -52,7 +52,7 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
 ## Next
 
-**First of all:** the scripts' lasting place and licence (step 4), then the draft release (step 5).
+**First of all:** the draft release (step 5).
 
 3. **A real game with each build,** on Linux and on Windows. Use the game `devtest` (in Luanti's source,
    `games/devtest`) and a throwaway data folder, never the owner's.
@@ -68,22 +68,18 @@ list, installing from ContentDB, and a whole world in PostgreSQL (players and pa
 
    *Done when* all of that works on both systems, and the owner has heard the sound and seen it run on a
    real graphics card.
-4. **Move the scripts out of `trial/`** into their lasting place (`build/`, `check/`), with processor and
-   system as arguments where two builds share one.
-   **Done already, on 2026-12-28:** each zip has a `licences/` folder, and the Mac app has it in its `Resources`. How it
-   is filled is in `recipe.md`, "Licences". A library without its licence stops the build.
-
-   The owner decides the licence of our own scripts before this step (`decisions.md`).
-   *Done when* both zips are made and checked from the new place.
+4. **Done, on 2026-12-28: the scripts have their lasting place,** `build/` and `check/`, and every zip, the Mac app and the
+   packages carry the licences of what is inside (`recipe.md`, "Licences"). A library without its licence stops the
+   build.
 5. **Put it on GitHub.** First the owner answers the questions in `decisions.md`. Then the workflow of
    `github.md`, for Linux x64 and Windows x64. Done but for the draft
-   release: `check-windows.sh` runs on real Windows too.
+   release: its job is written and hasn't run.
    *Done when* a push builds and checks both without help, and a draft release has both.
-6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `deb.sh` and `check-package.sh` take the
-   processor of the computer they run on. `x64` is written out in `linux.sh`, `check-linux.sh` and the triplet's
+6. **Linux ARM64** (`recipe.md`), the portable zip and the packages. `build/deb` and `check/package` take the
+   processor of the computer they run on. `x64` is written out in `build/linux`, `check/linux` and the triplet's
    name, and the official `archlinux` image has no ARM version, so the ARM list goes without it.
    *Done when* it passes the same checks on GitHub's ARM machine.
-7. **Mac, both kinds.** GitHub's Macs have no Docker, so `check-mac.sh` builds the PostgreSQL for the
+7. **Mac, both kinds.** GitHub's Macs have no Docker, so `check/mac` builds the PostgreSQL for the
    tests. Both kinds pass.
    *Done when* the unit tests pass on GitHub's Macs, PostgreSQL's too. A game on a real Mac is a separate
    check, for when there is one.

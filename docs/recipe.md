@@ -1,22 +1,24 @@
 # How the builds are made
 
-The scripts in `trial/` are the recipe. "Measured" below was seen on 2026-12-27 with Luanti 5.18.1; "not
-tried" means just that. All versions are in `trial/versions.sh`.
+The scripts in `build/` are the recipe, and those in `check/` try what it made. "Measured" below was seen on 2026-12-27 with Luanti 5.18.1; "not
+tried" means just that. All versions are in `build/versions`.
 
 | Script | Makes |
 |---|---|
-| `source.sh` | `work/luanti-<version>`: Luanti's source, refused if it isn't the pinned commit. The others call it |
-| `linux.sh` | `dist/luanti-<release>-linux-x64.zip`, or `-arm64.zip` on an ARM computer |
-| `windows.sh` | `dist/luanti-<release>-win64.zip` |
-| `deb.sh <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `versions.sh` |
-| `check-linux.sh` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
-| `check-windows.sh` | nothing: runs the Windows zip, under Wine or on Windows itself, with a PostgreSQL |
-| `rpm.sh <system>` | `dist/luanti-….rpm`, the server's and `luanti-data-….rpm` for Fedora or openSUSE |
-| `arch.sh` | `dist/luanti….pkg.tar.zst`: `luanti`, `luanti-server` and `luanti-common` for Arch |
-| `mac.sh`, `check-mac.sh` | on a Mac: `dist/luanti_<release>_macos_arm64.zip` or `_x86_64.zip`; and tries it |
-| `check-package.sh <system>` | nothing: installs the packages over that system's own Luanti and runs client and server, with a PostgreSQL |
-| `licences.sh` | the licences for the zips, the Mac app and the packages ("Licences" below); the builds call it |
-| `try.sh` | nothing: the tests that `check-linux.sh` and `check-package.sh` share |
+| `build/source` | `work/luanti-<version>`: Luanti's source, refused if it isn't the pinned commit. The others call it |
+| `build/linux` | `dist/luanti-<release>-linux-x64.zip`, or `-arm64.zip` on an ARM computer |
+| `build/windows` | `dist/luanti-<release>-win64.zip` |
+| `build/deb <system>` | `dist/luanti_….deb`, `luanti-server_….deb` and `luanti-data_….deb` for one Debian or Ubuntu; the systems are in `build/versions` |
+| `check/linux` | nothing: runs the Linux zip on eight distributions, each with a PostgreSQL of its own |
+| `check/windows` | nothing: runs the Windows zip, under Wine or on Windows itself, with a PostgreSQL |
+| `build/rpm <system>` | `dist/luanti-….rpm`, the server's and `luanti-data-….rpm` for Fedora or openSUSE |
+| `build/arch` | `dist/luanti….pkg.tar.zst`: `luanti`, `luanti-server` and `luanti-common` for Arch |
+| `build/mac`, `check/mac` | on a Mac: `dist/luanti_<release>_macos_arm64.zip` or `_x86_64.zip`; and tries it |
+| `check/package <system>` | nothing: installs the packages over that system's own Luanti and runs client and server, with a PostgreSQL |
+| `build/licences` | the licences for the zips, the Mac app and the packages ("Licences" below); the builds call it |
+| `build/update [<version>]` | the recipe itself: brings it to Luanti's newest release, or stops and says what a person must do |
+| `build/notes <folder>` | the release page's text, with a link to each file in the folder |
+| `check/try` | nothing: the tests that `check/linux` and `check/package` share |
 
 `<release>` is Luanti's version, and a fourth number when `LUANVIL_REVISION` is set. Only the zip's name has
 that number: the folder in it and the program's `--version` keep Luanti's own.
@@ -66,13 +68,13 @@ Luanti tests an MSVC build with vcpkg on every change, and vcpkg has libpq with 
 
 ## Debian and Ubuntu packages
 
-The usual Debian way: `trial/debian/` holds the description and the rules, and `dpkg-buildpackage` does the
+The usual Debian way: `build/debian/` holds the description and the rules, and `dpkg-buildpackage` does the
 rest inside a container of the release the packages are for. The libraries are the release's own, so
 `apt` brings them and renews them.
 
-- **What is in** is read from the finished packages' `Depends`: `deb.sh` stops when LuaJIT, libpq or another
+- **What is in** is read from the finished packages' `Depends`: `build/deb` stops when LuaJIT, libpq or another
   is missing there, or LevelDB is present.
-- **They replace** the distribution's own packages, `minetest` or `luanti`. `check-package.sh` installs that one
+- **They replace** the distribution's own packages, `minetest` or `luanti`. `check/package` installs that one
   first, then ours over it.
   Each file must therefore be in the package Debian has it in: with the icons in `luanti` and not in
   `luanti-data`, installing over Debian 13's stopped ("trying to overwrite").
@@ -84,7 +86,7 @@ rest inside a container of the release the packages are for. The libraries are t
 
 ## Fedora and openSUSE packages
 
-One `trial/rpm/luanti.spec` for both, with each one's own names for the packages and for the libraries. Traps:
+One `build/luanti.spec` for both, with each one's own names for the packages and for the libraries. Traps:
 
 - openSUSE keeps the debug information in the programs unless told otherwise: 59 MB instead of about 5, and
   a build of half an hour. Hence `-g0` and `strip`.
@@ -94,13 +96,13 @@ One `trial/rpm/luanti.spec` for both, with each one's own names for the packages
 
 ## Arch packages
 
-`trial/arch/PKGBUILD`, run by `makepkg` in Arch's own image, brought up to date first: Arch has only today's
+`build/PKGBUILD`, run by `makepkg` in Arch's own image, brought up to date first: Arch has only today's
 versions, so its packages have to be made again when a library they need changes. `pkgrel` is 0.1, below Arch's own.
 
 ## Linux x64, the portable zip
 
 Built in `manylinux_2_28` (AlmaLinux 8, glibc 2.28, GCC 14). vcpkg builds the libraries as static ones
-from the list in `trial/manifest/vcpkg.json`: Luanti's own list, and libpq.
+from the list in `build/manifest/vcpkg.json`: Luanti's own list, and libpq.
 
 **Three groups of libraries:**
 
@@ -110,7 +112,7 @@ from the list in `trial/manifest/vcpkg.json`: Luanti's own list, and libpq.
 | Opened when the game runs | X11, Wayland, PulseAudio (PipeWire answers for it), ALSA, D-Bus, IBus | SDL and OpenAL look for the player's own |
 | Needed from the start | glibc and `libGL.so.1` | every desktop has them |
 
-The empty packages in `trial/ports/` keep the middle group out of vcpkg's hands. Without them it builds
+The empty packages in `build/ports/` keep the middle group out of vcpkg's hands. Without them it builds
 PulseAudio, D-Bus and then systemd, which fails on so old a system and would be wrong anyway.
 
 **Measured:** a game of 30 MB and a server of 19 MB, in a zip of 28 MB. All unit tests
@@ -144,7 +146,7 @@ Traps, each met once:
 - **Translations** need the `gettext` tools, which the manifest has.
 
 Trap in the check: in a Docker network without IPv6, "localhost" gives the same address twice and
-`TestAddress` fails. `check-linux.sh` makes its network with `--ipv6`.
+`TestAddress` fails. `check/linux` makes its network with `--ipv6`.
 
 **Time,** on a computer with 24 threads, both at once: Linux about 10 minutes from nothing, Windows about 4.
 Most of Linux's is the libraries, which are kept in `work/vcpkg-cache` for the next time.
@@ -163,13 +165,13 @@ and not in the other. In these builds:
 
 ## Linux ARM64
 
-The same scripts, run on an ARM computer (GitHub has them): `versions.sh` picks the image by the processor, and
+The same scripts, run on an ARM computer (GitHub has them): `build/versions` picks the image by the processor, and
 the triplet `arm64-linux-luanvil` takes everything but the processor from x64's. The packages are built and
 checked this way. So is the zip.
 
 ## Mac
 
-Built on GitHub by `mac.sh` in the second of these ways; it worked at once for Apple Silicon. There is no Mac
+Built on GitHub by `build/mac` in the second of these ways; it worked at once for Apple Silicon. There is no Mac
 here. The two ways that were considered:
 
 1. **As Luanti does it:** `util/ci/build_macos.sh` with its ready-made libraries, plus a static libpq built
@@ -190,7 +192,7 @@ What holds either way:
   `-fno-omit-frame-pointer` would lose to Luanti's flag, which comes later. The official 5.18.1 Intel program has
   25 functions of the same shape, so it may crash too; that wasn't tried.
 - **Homebrew compiles much of what it installs on Intel.** With its PostgreSQL that took 85 minutes, 26 of them for
-  cmake. So `check-mac.sh` builds the pinned PostgreSQL itself, without extras; the installing now takes 8 minutes
+  cmake. So `check/mac` builds the pinned PostgreSQL itself, without extras; the installing now takes 8 minutes
   and the whole job 46.
 - `ENABLE_LTO` stays off, its default there.
 - The zip has `luanti.app` at its top and no links. The official one has none.
@@ -201,30 +203,31 @@ What holds either way:
 
 ## Licences
 
-`licences.sh` fills the folder for all: Luanti's own licence, the LGPL's text, those of the parts in Luanti's `lib/`
+`build/licences` fills the folder for all: Luanti's own licence, the LGPL's text, those of the parts in Luanti's `lib/`
 that its `LICENSE.txt` leaves out, and `sources.txt`, which says where the source and this recipe are.
 
 - **Linux and Mac:** vcpkg keeps a licence for each library it builds; those that can be linked are copied.
 - **Windows:** the ready-made libraries come without (only SDL's has one). `licences-windows/` holds them, taken on
   2026-12-28 from each library's own source at that version. LuaJIT's comes from its `v2.1` branch, because its
   version is only a date, and `mini-gmp.txt` is what vcpkg keeps for GMP. Each file is named as the library's zip, so a new
-  version finds no file and stops the build: fetch the new text then.
+  version finds no file and stops the build; `build/update` fetches it.
 - **Packages:** only the part for all, where each system keeps licences; the libraries are the distribution's own.
 - Believed, not checked by a lawyer: naming the exact version and public source of each LGPL library (OpenAL Soft, GMP,
   gettext's libintl, libiconv) is enough for the LGPL.
 
 ## A new Luanti version
 
-1. Change `LUANTI_VERSION` and `LUANTI_COMMIT` in `versions.sh`, and empty `LUANVIL_REVISION`.
-2. Compare Luanti's `vcpkg.json` with `manifest/vcpkg.json`: take its new baseline (also into
-   `VCPKG_COMMIT`) and any new library.
-3. Go through `luanti-facts.md` against the new source.
-4. Build, run every check, and look at what each zip holds compared with the last one.
+`update.yml` does steps 1 and 3 every day (`github.md`); step 2 is for when it says so, or for care.
+
+1. `build/update`. It brings the version, the commit, vcpkg's commit and the Windows licences.
+2. When it stops because Luanti's `vcpkg.json` changed: put what is new into `build/manifest/vcpkg.json`, and look whether the
+   packages need it too. Go through `luanti-facts.md` against the new source.
+3. Build, and run every check.
 
 ## A security fix in a library
 
 Linux and Mac: move the vcpkg baseline to a commit that has the fix, in both places. That can move other
 libraries too; to move only one, give it an `overrides` entry in the manifest. libpq on Windows: change its
 version and checksum. Luanti's ready-made Windows libraries: wait for Luanti to renew them, or build that
-one here. Then set `LUANVIL_REVISION` in `versions.sh` to the next
+one here. Then set `LUANVIL_REVISION` in `build/versions` to the next
 number and release (`launcher-contract.md`, rules 1 and 3).

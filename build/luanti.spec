@@ -1,5 +1,5 @@
 # Luanti with SQLite and PostgreSQL, for Fedora and openSUSE, divided and named as each has it.
-# trial/rpm.sh runs this: it puts Luanti's source, unchanged, in SOURCES/luanti and gives the version.
+# build/rpm runs this: it puts Luanti's source, unchanged, in SOURCES/luanti and gives the version.
 # No debug information: it isn't shipped, and makes openSUSE's build slow and its programs ten times the size.
 %global debug_package %{nil}
 %global optflags %{optflags} -g0

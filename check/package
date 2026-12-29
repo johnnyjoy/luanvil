@@ -3,10 +3,10 @@
 # them with a PostgreSQL: the client and the server each in a container of its own. What they said is
 # kept in check-<package>.log beside the build's logs.
 #
-#   trial/check-package.sh ubuntu-24.04                    starts a PostgreSQL and the containers
-#   trial/check-package.sh ubuntu-24.04 inside <package>   what runs in each: /repo is this repository
+#   check/package ubuntu-24.04                    starts a PostgreSQL and the containers
+#   check/package ubuntu-24.04 inside <package>   what runs in each: /repo is this repository
 set -uo pipefail
-cd "$(dirname "$0")/.." && . trial/versions.sh
+cd "$(dirname "$0")/.." && . build/versions
 release=${1:-}
 [ -n "$release" ] && [ -n "${PACKAGE_IMAGES[$release]:-}" ] || { echo "Which release? ${!PACKAGE_IMAGES[*]}"; exit 1; }
 logs=work/$release
@@ -34,10 +34,10 @@ if [ "${2:-}" = inside ]; then
 	if [ "${programs[$package]}" = luantiserver ] && ldd "$program" | grep -E 'libGL|libOpenGL|libX11|libSDL|libopenal'; then
 		echo "FAILED: the server needs graphics or sound"; exit 1
 	fi
-	exec bash /repo/trial/try.sh "$program"
+	exec bash /repo/check/try "$program"
 fi
 
-bash trial/source.sh || exit 1 # its games/devtest is the world the https check runs
+bash build/source || exit 1 # its games/devtest is the world the https check runs
 run=luanvil-check-package-$release-$$
 trap 'docker rm -fv $(docker ps -aq --filter "name=^$run-") > /dev/null; docker network rm "$run" > /dev/null' EXIT
 # With IPv6: without it "localhost" is the same address twice, and Luanti's address test fails.
@@ -48,7 +48,7 @@ pids=()
 for package in "${!programs[@]}"; do
 	docker exec "$run-pg" createdb -U minetest "${programs[$package]}" || exit 1
 	timeout 900 docker run --init --name "$run-$package" --network "$run" -v "$PWD:/repo:ro" -e POSTGRES="host=$run-pg user=minetest password=minetest" \
-		"${PACKAGE_IMAGES[$release]}" bash /repo/trial/check-package.sh "$release" inside "$package" > "$logs/check-$package.log" 2>&1 &
+		"${PACKAGE_IMAGES[$release]}" bash /repo/check/package "$release" inside "$package" > "$logs/check-$package.log" 2>&1 &
 	pids+=($!)
 done
 failed=0

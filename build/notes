@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Write the text of a release: which file is for whom. Each link is to a file that is there, and a missing
+# one stops it. GitHub's release job runs this:
+#
+#   build/notes <folder with all the files>
+set -euo pipefail
+. "$(dirname "$0")/versions"
+folder=$1
+link() { # <text> <file, with * where processors or releases differ>
+	local files=("$folder"/$2)
+	if [ ${#files[@]} != 1 ] || [ ! -f "${files[0]}" ]; then
+		echo "Missing, or more than one: $2" >&2
+		kill $$ # the whole script: an exit would end only the $(...) that asked
+	fi
+	printf '[%s](https://github.com/johnnyjoy/luanvil/releases/download/%s/%s)' "$1" "$RELEASE" "${files[0]##*/}"
+}
+row() { # <system> <data file> <x64 client> <x64 server> [<ARM64 client> <ARM64 server>]
+	local data x64 arm64=-
+	data=$(link data "$2") x64="$(link client "$3"), $(link server "$4")"
+	[ $# -lt 5 ] || arm64="$(link client "$5"), $(link server "$6")"
+	echo "| $1 | $x64 | $arm64 | $data |"
+}
+deb() { row "$1" "luanti-data_*$2_all.deb" "luanti_*$2_amd64.deb" "luanti-server_*$2_amd64.deb" "luanti_*$2_arm64.deb" "luanti-server_*$2_arm64.deb"; }
+rpm() { row "$1" "luanti-data-*.$2.noarch.rpm" "luanti-[0-9]*.$2.x86_64.rpm" "$3-[0-9]*.$2.x86_64.rpm" "luanti-[0-9]*.$2.aarch64.rpm" "$3-[0-9]*.$2.aarch64.rpm"; }
+
+packages=$(
+	deb "Debian 12" debian12
+	deb "Debian 13" debian13
+	deb "Ubuntu 24.04" ubuntu24.04
+	deb "Ubuntu 26.04" ubuntu26.04
+	rpm "Fedora 45" fc45 luanti-server
+	rpm "openSUSE Tumbleweed" suse luantiserver
+	row "Arch" "luanti-common-*.pkg.tar.zst" "luanti-[0-9]*-x86_64.pkg.tar.zst" "luanti-server-*-x86_64.pkg.tar.zst"
+)
+cat <<END
+Unofficial builds of [Luanti $LUANTI_VERSION](https://www.luanti.org), its source unchanged, with worlds in SQLite or PostgreSQL.
+They aren't made or approved by the Luanti team: please bring problems with them here.
+
+## Windows and Mac
+
+- **Windows, x64:** $(link "zip" "luanti-*-win64.zip"). Unpack it and start \`bin\\luanti.exe\`. Windows may warn of an unknown publisher:
+  "More info", then "Run anyway".
+- **Mac, macOS 12.3 or newer:** $(link "Apple Silicon" "luanti_*_macos_arm64.zip") or $(link "Intel" "luanti_*_macos_x86_64.zip"). It isn't signed with Apple, so macOS stops it the first
+  time: allow it in System Settings, "Privacy & Security", "Open Anyway".
+
+## Linux packages
+
+| System | x64 | ARM64 | Both need |
+|---|---|---|---|
+$packages
+
+Download the client or the server, and the data beside it. Then, in that folder:
+
+- Debian, Ubuntu: \`sudo apt install ./luanti*.deb\`
+- Fedora: \`sudo dnf install ./luanti*.rpm\`
+- openSUSE: \`sudo zypper install --allow-unsigned-rpm ./luanti*.rpm\`
+- Arch: \`sudo pacman -U ./luanti*.pkg.tar.zst\`
+
+## Any other Linux
+
+One zip with client and server, for systems from 2018 on (glibc 2.28): $(link "x64" "luanti-*-linux-x64.zip") or $(link "ARM64" "luanti-*-linux-arm64.zip"). Unpack it and start \`bin/luanti\`.
+END

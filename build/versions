@@ -23,7 +23,7 @@ WINDOWS_IMAGE=ubuntu@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9c
 POSTGRES_IMAGE=postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 # Ours, after Luanti's version in a .deb's: it sorts below the distribution's own 5.18.1-1.
 DEB_REVISION=0luanvil1
-# What packages are made for, each built on itself, by deb.sh, rpm.sh and arch.sh. Arch and openSUSE
+# What packages are made for, each built on itself, by build/deb, build/rpm and build/arch. Arch and openSUSE
 # Tumbleweed have only today's version of everything; Arch is brought up to date first.
 declare -A PACKAGE_IMAGES=(
 	[ubuntu-24.04]=$WINDOWS_IMAGE

@@ -1,4 +1,4 @@
-libintl, of gettext 1.0, and libiconv 1.19 are both under this licence.
+libintl, of gettext, and libiconv are both under this licence.
 
                   GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999

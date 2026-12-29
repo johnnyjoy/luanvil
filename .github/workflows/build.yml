@@ -1,10 +1,16 @@
-# Builds and checks everything with the scripts a person runs. It publishes nothing: what was made is
-# kept with the run for three days, to be looked at.
+# Builds and checks everything with the scripts a person runs. What was made is kept with the run for three
+# days, to be looked at. Started with "release", it also makes a draft release when every check passed: only the
+# owner sees it, and publishes it by hand, which makes the tag too. update.yml starts it so for a new Luanti.
 name: build
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release:
+        description: Make a draft release when every check passes
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -20,8 +26,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
-      - run: trial/deb.sh ${{ matrix.release }}
-      - run: trial/check-package.sh ${{ matrix.release }}
+      - run: build/deb ${{ matrix.release }}
+      - run: check/package ${{ matrix.release }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
@@ -42,8 +48,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
-      - run: trial/rpm.sh ${{ matrix.release }}
-      - run: trial/check-package.sh ${{ matrix.release }}
+      - run: build/rpm ${{ matrix.release }}
+      - run: check/package ${{ matrix.release }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
@@ -59,8 +65,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
-      - run: trial/arch.sh
-      - run: trial/check-package.sh arch
+      - run: build/arch
+      - run: check/package arch
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
@@ -87,12 +93,12 @@ jobs:
         if: matrix.system == 'linux'
         with:
           path: work/vcpkg-cache
-          key: vcpkg-${{ matrix.processor }}-${{ hashFiles('trial/versions.sh', 'trial/manifest/**', 'trial/ports/**', 'trial/triplets/**') }}
+          key: vcpkg-${{ matrix.processor }}-${{ hashFiles('build/versions', 'build/manifest/**', 'build/ports/**', 'build/triplets/**') }}
           restore-keys: vcpkg-${{ matrix.processor }}-
-      - run: trial/${{ matrix.system }}.sh
+      - run: build/${{ matrix.system }}
       - if: matrix.system == 'windows'
         run: sudo apt-get -qq update && sudo apt-get -qq install -y wine wine64
-      - run: trial/check-${{ matrix.system }}.sh
+      - run: check/${{ matrix.system }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
@@ -114,7 +120,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 8.0.2
         with:
           name: windows-zip-x64
-      - run: trial/check-windows.sh
+      - run: check/windows
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
@@ -144,14 +150,14 @@ jobs:
           path: work/vcpkg-cache
           key: vcpkg-mac-${{ matrix.processor }}-${{ github.run_id }}
           restore-keys: vcpkg-mac-${{ matrix.processor }}-
-      - run: trial/mac.sh
+      - run: build/mac
       # Also when the build failed: the libraries that were finished are most of the time.
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
         if: always()
         with:
           path: work/vcpkg-cache
           key: vcpkg-mac-${{ matrix.processor }}-${{ github.run_id }}
-      - run: trial/check-mac.sh
+      - run: check/mac
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
         if: always()
         with:
@@ -161,3 +167,41 @@ jobs:
             work/mac-*/*.log
             work/vcpkg-*/buildtrees/*/*.log
           retention-days: 3
+
+  release:
+    name: draft release
+    if: inputs.release
+    needs: [deb, rpm, arch, zip, windows, mac]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 8.0.2
+        with:
+          path: made
+          merge-multiple: true
+      - run: |
+          . build/versions
+          cd made/dist
+          for file in *~*; do mv "$file" "${file//\~/.}"; done # GitHub would rename them so, and the links not fit
+          ../../build/notes . > ../notes.md
+          # A new Luanti was built on a branch of its own; now that it passed, main has it too.
+          [ "$GITHUB_REF_NAME" = main ] || git push origin "HEAD:main"
+          gh release create "$RELEASE" --draft --target "$GITHUB_SHA" --title "Luanti $RELEASE, unofficial build with PostgreSQL" --notes-file ../notes.md ./*
+
+  failed:
+    name: tell that it failed
+    if: failure() && inputs.release
+    needs: [deb, rpm, arch, zip, windows, mac, release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - run: gh issue create -R "$GITHUB_REPOSITORY" --title "No release from $GITHUB_REF_NAME, something failed" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
